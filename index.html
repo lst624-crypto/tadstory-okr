@@ -1518,6 +1518,17 @@ const ARCHIVE_PASSWORD = ["okr123", "OKR123", "ㅐㅏㄱ123"];
 const canAdminPw = () => window.__okrCanAdmin !== false;
 /** 제품개발 체크리스트 비밀번호를 입력할 수 있는 계정인지 (관리자·제품개발팀, 미리보기는 허용) */
 const canClPw = () => window.__okrCanCl !== false;
+/** OKR 입력에서 이 팀을 수정할 수 있는지 — 그 팀 소속이거나 관리자 (로그인 없는 미리보기는 허용) */
+const okrTeamKey = (n) => String(n || "").replace(/\s+/g, "").replace(/팀$/, "");
+const okrTeamEditable = (team) => {
+  const p = window.__okrTeamPerm;
+  if (!p) return true;
+  return !!(p.admin || (p.team && team && okrTeamKey(team.name) === okrTeamKey(p.team)));
+};
+function OkrReadOnlyNote({ team, state, onGo }) {
+  const mine = (state.teams || []).find((t) => okrTeamEditable(t));
+  return /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl bg-slate-100 px-4 py-3 text-[16.5px] text-slate-700 ring-1 ring-inset ring-slate-200", "data-okr-readonly": true }, /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2 font-bold" }, /* @__PURE__ */ React.createElement(Icon, { name: "Lock", size: 17 }), "보기 전용 · ", team.name), /* @__PURE__ */ React.createElement("span", null, team.name, " 팀원만 수정할 수 있어요."), mine && mine.id !== team.id && /* @__PURE__ */ React.createElement(Btn, { size: "sm", kind: "soft", icon: "Pencil", className: "ml-auto", onClick: () => onGo(mine.id) }, mine.name, " 입력하러 가기"));
+}
 const CHECKLIST_PASSWORD = ["개발12", "roqkf12", "ROQKF12"];
 const MOD_OPTIONS = ["정상", "수정", "신규추가", "폐기"];
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
@@ -6064,7 +6075,17 @@ function App({ backend }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const wlAdmin = !!(loginMe && wlIsAdmin(loginMe.email));
   window.__okrCanAdmin = !be.user || wlAdmin;
+  window.__okrTeamPerm = be.user ? { admin: wlAdmin, team: be.profile ? be.profile.team : "" } : null;
   window.__okrCanCl = !be.user || wlAdmin || !!(be.profile && be.profile.team === "제품개발팀");
+  const wlShown = { workload: navShown(state, "workloadMine"), workloadTeam: navShown(state, "workloadTeam"), workloadBetter: navShown(state, "workloadBetter"), workloadPeople: wlAdmin && navShown(state, "workloadPeople") };
+  const wlPageOf = (p) => wlShown[p] ? p : Object.keys(wlShown).find((k) => wlShown[k]) || "workload";
+  useEffect(() => {
+    if (String(ui.page).startsWith("workload") && wlPageOf(ui.page) !== ui.page) setUi((u) => ({ ...u, page: wlPageOf(u.page) }));
+  }, [ui.page, JSON.stringify(wlShown)]);
+  const myOkrTeam = be.profile && !wlAdmin ? state.teams.find((t) => okrTeamEditable(t)) : null;
+  useEffect(() => {
+    if (myOkrTeam && ui.editTab !== myOkrTeam.id) setUi((u) => ({ ...u, editTab: myOkrTeam.id }));
+  }, [myOkrTeam && myOkrTeam.id]);
   const addPerson = ({ name, email, team }) => {
     const e = String(email || "").trim().toLowerCase();
     if (e && (stateRef.current.roster || []).some((r) => String(r.email || "").toLowerCase() === e)) return e;
@@ -6116,10 +6137,10 @@ function App({ backend }) {
     ].filter(Boolean) },
     NS("checklist") && { key: "checklist", label: NL("checklist", "제품개발 체크리스트"), icon: "ClipboardCheck", lock: !clEdit },
     NS("workload") && { key: "workload", label: NL("workload", "업무 분장"), icon: "ListChecks", children: [
-      { key: "workload", label: "내 업무", icon: "Pencil" },
-      { key: "workloadTeam", label: "팀 업무 분장표", icon: "Users" },
-      { key: "workloadBetter", label: "바뀐 업무 분장", icon: "ArrowLeftRight" },
-      wlAdmin && { key: "workloadPeople", label: "전체 인원", icon: "Eye" }
+      NS("workloadMine") && { key: "workload", label: NL("workloadMine", "내 업무"), icon: "Pencil" },
+      NS("workloadTeam") && { key: "workloadTeam", label: NL("workloadTeam", "팀 업무 분장표"), icon: "Users" },
+      NS("workloadBetter") && { key: "workloadBetter", label: NL("workloadBetter", "바뀐 업무 분장"), icon: "ArrowLeftRight" },
+      wlAdmin && NS("workloadPeople") && { key: "workloadPeople", label: NL("workloadPeople", "전체 인원"), icon: "Eye" }
     ].filter(Boolean) },
     NS("board") && { key: "board", label: NL("board", "OKR 보드"), icon: "SquareKanban", note: "칸반" },
     NS("boosting") && { key: "boosting", label: NL("boosting", "부스팅 미팅"), icon: "Rocket", note: "월 1회" },
@@ -6242,7 +6263,7 @@ function App({ backend }) {
         window.scrollTo({ top: 0 });
       }
     }
-  ), pgView === "direction" && /* @__PURE__ */ React.createElement(DirectionPage, null), String(pgView).startsWith("workload") && /* @__PURE__ */ React.createElement(WorkloadPage, { page: pgView === "workloadPeople" && !wlAdmin ? "workload" : pgView, go }), pgView === "seasons" && /* @__PURE__ */ React.createElement(SeasonArchive, { store: store.current, today, say }), String(pgView).startsWith("page:") && /* @__PURE__ */ React.createElement(CustomPage, { state, update, uid: String(ui.page).slice(5), say }), pgView === "verify" && (verifyOpen ? /* @__PURE__ */ React.createElement(VerificationReport, { state, today }) : /* @__PURE__ */ React.createElement(PageGate, { title: "원본 대조 검증", desc: "관리자 비밀번호를 입력하면 열립니다.", onPass: () => {
+  ), pgView === "direction" && /* @__PURE__ */ React.createElement(DirectionPage, null), String(pgView).startsWith("workload") && /* @__PURE__ */ React.createElement(WorkloadPage, { page: wlPageOf(pgView), go }), pgView === "seasons" && /* @__PURE__ */ React.createElement(SeasonArchive, { store: store.current, today, say }), String(pgView).startsWith("page:") && /* @__PURE__ */ React.createElement(CustomPage, { state, update, uid: String(ui.page).slice(5), say }), pgView === "verify" && (verifyOpen ? /* @__PURE__ */ React.createElement(VerificationReport, { state, today }) : /* @__PURE__ */ React.createElement(PageGate, { title: "원본 대조 검증", desc: "관리자 비밀번호를 입력하면 열립니다.", onPass: () => {
     setVerifyOpen(true);
     say("원본 대조 검증을 열었습니다.");
   } })), ui.page !== "main" && !String(ui.page).startsWith("workload") && /* @__PURE__ */ React.createElement("footer", { className: "mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-slate-300 pt-6" }, /* @__PURE__ */ React.createElement(BrandLogo, { variant: "auto", className: "h-10 w-auto" }), /* @__PURE__ */ React.createElement("div", { className: "text-right text-[16px] leading-relaxed text-slate-500" }, /* @__PURE__ */ React.createElement("div", { className: "font-semibold text-slate-600" }, "테드스토리 OKR 통합 대시보드"), /* @__PURE__ */ React.createElement("div", { className: "tabular-nums" }, "OKR 기간 ", dotDate(state.period.start), " ~ ", dotDate(state.period.end), " · 기준 자료: 팀별 OKR 엑셀 5종 · ★ 제품개발 일정 및 프로세스"))))), /* @__PURE__ */ React.createElement(
@@ -6608,7 +6629,8 @@ function OKREditor({ state, calc, update, tab, setTab, say, onView }) {
       right: /* @__PURE__ */ React.createElement(Btn, { icon: "LayoutDashboard", onClick: () => onView(team.id) }, "Main에서 보기")
     },
     /* @__PURE__ */ React.createElement("p", { className: "mt-1 max-w-3xl text-[18px] leading-relaxed text-slate-600" }, "입력하면 바로 저장되고 달성률은 자동으로 계산돼요. 여기서는 ", /* @__PURE__ */ React.createElement("b", null, "목표값"), "만 적고, ", /* @__PURE__ */ React.createElement("b", null, "현재값은 ‘주간 OKR’"), "에서 입력해요.")
-  ), /* @__PURE__ */ React.createElement(Tabs, { tabs, value: team.id, onChange: setTab }), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl bg-indigo-50 px-4 py-3 text-[16.5px] text-indigo-900 ring-1 ring-inset ring-indigo-200" }, /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2 font-bold" }, /* @__PURE__ */ React.createElement(Icon, { name: "Pencil", size: 17 }), "입력 중 · ", team.name), /* @__PURE__ */ React.createElement("span", null, "ID·내용·구분 직접 수정"), /* @__PURE__ */ React.createElement("span", null, "목표값 병합 = 공동 목표(엑셀 병합 셀)"), /* @__PURE__ */ React.createElement("span", null, "현재값은 주간 OKR에서 입력 · 체크리스트 연동 IN은 자동")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-end gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "mr-auto text-[16.5px] text-slate-500" }, "KR을 누르면 아래 IN이 열려요."), /* @__PURE__ */ React.createElement(Btn, { size: "sm", icon: "ChevronDown", onClick: () => setKrCmd((c) => ({ open: true, n: c.n + 1 })) }, "KR 모두 펼치기"), /* @__PURE__ */ React.createElement(Btn, { size: "sm", icon: "ChevronRight", onClick: () => setKrCmd((c) => ({ open: false, n: c.n + 1 })) }, "KR 모두 접기")), /* @__PURE__ */ React.createElement(TeamOKR, { key: team.id, team, calc, editing: true, update, say, open: true, krCmd }));
+  ), /* @__PURE__ */ React.createElement(Tabs, { tabs, value: team.id, onChange: setTab }), okrTeamEditable(team) ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl bg-indigo-50 px-4 py-3 text-[16.5px] text-indigo-900 ring-1 ring-inset ring-indigo-200" }, /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2 font-bold" }, /* @__PURE__ */ React.createElement(Icon, { name: "Pencil", size: 17 }), "입력 중 · ", team.name), /* @__PURE__ */ React.createElement("span", null, "ID·내용·구분 직접 수정"), /* @__PURE__ */ React.createElement("span", null, "목표값 병합 = 공동 목표(엑셀 병합 셀)"), /* @__PURE__ */ React.createElement("span", null, "현재값은 주간 OKR에서 입력 · 체크리스트 연동 IN은 자동")) : /* @__PURE__ */ React.createElement(OkrReadOnlyNote, { team, state, onGo: setTab }), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-end gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "mr-auto text-[16.5px] text-slate-500" }, "KR을 누르면 아래 IN이 열려요."), /* @__PURE__ */ React.createElement(Btn, { size: "sm", icon: "ChevronDown", onClick: () => setKrCmd((c) => ({ open: true, n: c.n + 1 })) }, "KR 모두 펼치기"), /* @__PURE__ */ React.createElement(Btn, { size: "sm", icon: "ChevronRight", onClick: () => setKrCmd((c) => ({ open: false, n: c.n + 1 })) }, "KR 모두 접기")), /* @__PURE__ */ React.createElement(TeamOKR, { key: team.id + (okrTeamEditable(team) ? "" : ":ro"), team, calc, editing: okrTeamEditable(team), update: okrTeamEditable(team) ? update : () => {
+  }, say, open: true, krCmd }));
 }
 const paceOf = (rate, elapsed) => safeDiv(rate, elapsed);
 function PaceFigure({ rate, elapsed, status, size = "md" }) {
@@ -6849,6 +6871,7 @@ function WeeklyTasks({ mode = "view", state, calc, update, tab, setTab, say, onE
   const tabs = [{ value: "summary", label: "전체 요약" }, ...state.teams.map((t) => ({ value: t.id, label: t.name }))];
   const team = state.teams.find((t) => t.id === tab);
   const isEdit = mode === "edit";
+  const ro = !!(isEdit && team && !okrTeamEditable(team));
   return /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-5" }, /* @__PURE__ */ React.createElement(
     SectionHead,
     {
@@ -6857,7 +6880,8 @@ function WeeklyTasks({ mode = "view", state, calc, update, tab, setTab, say, onE
       right: /* @__PURE__ */ React.createElement(Btn, { icon: isEdit ? "Eye" : "Pencil", onClick: onEdit }, isEdit ? "Main에서 보기" : "OKR 입력에서 수정")
     },
     /* @__PURE__ */ React.createElement("p", { className: "mt-1 max-w-3xl text-[18px] text-slate-600" }, isEdit ? "금주 현재값·진행 내용과 차주 계획을 적어요. 현재값은 여기서만 입력하면 전체 OKR에 반영되고, 예정값은 지난주 계획에서 채워져요." : "팀별 금주 성과와 차주 계획이에요. 수정은 ‘OKR 입력 › 주간 OKR’에서 해요.")
-  ), /* @__PURE__ */ React.createElement(Tabs, { tabs, value: team ? tab : "summary", onChange: setTab }), !team && /* @__PURE__ */ React.createElement(WeeklySummary, { state, calc, onOpen: setTab, isEdit }), team && /* @__PURE__ */ React.createElement(TeamWeekly, { key: team.id + mode, mode, state, team, calc, update, say }));
+  ), /* @__PURE__ */ React.createElement(Tabs, { tabs, value: team ? tab : "summary", onChange: setTab }), !team && /* @__PURE__ */ React.createElement(WeeklySummary, { state, calc, onOpen: setTab, isEdit }), ro && /* @__PURE__ */ React.createElement(OkrReadOnlyNote, { team, state, onGo: setTab }), team && /* @__PURE__ */ React.createElement(TeamWeekly, { key: team.id + mode + (ro ? ":ro" : ""), mode: ro ? "view" : mode, state, team, calc, update: ro ? () => {
+  } : update, say }));
 }
 function WeeklySummary({ state, calc, onOpen, isEdit }) {
   return /* @__PURE__ */ React.createElement("div", { className: "grid gap-4 md:grid-cols-2 2xl:grid-cols-3" }, state.teams.map((t) => {
@@ -8889,6 +8913,10 @@ const BUILT_IN_MENUS = [
   { key: "weeklyEdit", def: "주간 OKR", sub: true },
   { key: "checklist", def: "제품개발 체크리스트" },
   { key: "workload", def: "업무 분장" },
+  { key: "workloadMine", def: "내 업무", sub: true },
+  { key: "workloadTeam", def: "팀 업무 분장표", sub: true },
+  { key: "workloadBetter", def: "바뀐 업무 분장", sub: true },
+  { key: "workloadPeople", def: "전체 인원 (관리자)", sub: true },
   { key: "board", def: "OKR 보드" },
   { key: "boosting", def: "부스팅 미팅" },
   { key: "direction", def: "27년 OKR 운영 방향" },

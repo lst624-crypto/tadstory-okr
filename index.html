@@ -6076,7 +6076,9 @@ function App({ backend }) {
   const wlAdmin = !!(loginMe && wlIsAdmin(loginMe.email));
   window.__okrCanAdmin = !be.user || wlAdmin;
   window.__okrTeamPerm = be.user ? { admin: wlAdmin, team: be.profile ? be.profile.team : "" } : null;
-  window.__okrCanCl = !be.user || wlAdmin || !!(be.profile && be.profile.team === "제품개발팀");
+  window.__okrCanCl = !be.user;
+  const clAuto = be.user ? !!(wlAdmin || be.profile && be.profile.team === "제품개발팀") : null;
+  const clCan = clAuto === null ? clEdit : clAuto;
   const wlShown = { workload: navShown(state, "workloadMine"), workloadTeam: navShown(state, "workloadTeam"), workloadBetter: navShown(state, "workloadBetter"), workloadPeople: wlAdmin && navShown(state, "workloadPeople") };
   const wlPageOf = (p) => wlShown[p] ? p : Object.keys(wlShown).find((k) => wlShown[k]) || "workload";
   useEffect(() => {
@@ -6135,7 +6137,7 @@ function App({ backend }) {
       NS("okrEditAll") && { key: "okrEdit", label: NL("okrEditAll", "전체 OKR"), icon: "Target" },
       NS("weeklyEdit") && { key: "weeklyEdit", label: NL("weeklyEdit", "주간 OKR"), icon: "CalendarDays" }
     ].filter(Boolean) },
-    NS("checklist") && { key: "checklist", label: NL("checklist", "제품개발 체크리스트"), icon: "ClipboardCheck", lock: !clEdit },
+    NS("checklist") && { key: "checklist", label: NL("checklist", "제품개발 체크리스트"), icon: "ClipboardCheck", lock: !clCan },
     NS("workload") && { key: "workload", label: NL("workload", "업무 분장"), icon: "ListChecks", children: [
       NS("workloadMine") && { key: "workload", label: NL("workloadMine", "내 업무"), icon: "Pencil" },
       NS("workloadTeam") && { key: "workloadTeam", label: NL("workloadTeam", "팀 업무 분장표"), icon: "Users" },
@@ -6228,9 +6230,9 @@ function App({ backend }) {
       tab: ui.clTab,
       setTab: (v) => setUi((u) => ({ ...u, clTab: v })),
       say,
-      canEdit: clEdit,
+      canEdit: clCan,
       onUnlock: () => setClEdit(true),
-      onLock: () => {
+      onLock: clAuto !== null ? null : () => {
         setClEdit(false);
         say("체크리스트를 읽기 전용으로 잠갔습니다.");
       }
@@ -7218,9 +7220,9 @@ function ProductChecklist({ state, calc, update, tab, setTab, say, canEdit, onUn
     {
       eyebrow: "★ 제품개발 일정 및 프로세스",
       title: "제품개발 체크리스트",
-      right: canEdit ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, cl && /* @__PURE__ */ React.createElement(Btn, { kind: "dangerGhost", icon: "Trash2", onClick: () => setAskDel(cl) }, "이 체크리스트 삭제"), /* @__PURE__ */ React.createElement(Btn, { icon: "LockOpen", onClick: onLock }, "수정 잠그기")) : canClPw() && /* @__PURE__ */ React.createElement(Btn, { kind: "primary", icon: "Lock", onClick: () => setAskPw(true) }, "체크·수정하려면 잠금 해제")
+      right: canEdit ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, cl && /* @__PURE__ */ React.createElement(Btn, { kind: "dangerGhost", icon: "Trash2", onClick: () => setAskDel(cl) }, "이 체크리스트 삭제"), /* @__PURE__ */ onLock && /* @__PURE__ */ React.createElement(Btn, { icon: "LockOpen", onClick: onLock }, "수정 잠그기")) : canClPw() && /* @__PURE__ */ React.createElement(Btn, { kind: "primary", icon: "Lock", onClick: () => setAskPw(true) }, "체크·수정하려면 잠금 해제")
     },
-    /* @__PURE__ */ React.createElement("p", { className: "mt-1 max-w-3xl text-[18px] text-slate-600" }, "‘진행 여부’를 체크하면 진행률이 바로 계산되고, 연동된 제품개발팀 IN에도 반영돼요. ", canEdit ? "지금 체크·수정할 수 있어요." : canClPw() ? "누구나 볼 수 있고, 체크하려면 잠금을 해제하세요." : "누구나 볼 수 있어요.")
+    /* @__PURE__ */ React.createElement("p", { className: "mt-1 max-w-3xl text-[18px] text-slate-600" }, "‘진행 여부’를 체크하면 진행률이 바로 계산되고, 연동된 제품개발팀 IN에도 반영돼요. ", canEdit ? "지금 체크·수정할 수 있어요." : canClPw() ? "누구나 볼 수 있고, 체크하려면 잠금을 해제하세요." : "누구나 볼 수 있고, 체크·수정은 제품개발팀만 할 수 있어요.")
   ), /* @__PURE__ */ React.createElement(Tabs, { tabs, value: valid, onChange: setTab, size: "sm" }), /* @__PURE__ */ React.createElement(
     PasswordGate,
     {

@@ -133,6 +133,8 @@ button.nx-tr:hover{background:rgb(var(--slate-50))}button.nx-tr:focus-visible{ou
 .nx-insh{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:18px 0 2px}.nx-insh h4{margin:0;font-size:18px;font-weight:700;color:rgb(var(--slate-900))}.nx-insh span{font-size:14.5px;color:rgb(var(--slate-500))}
 .nx-kbox>.overflow-x-auto{margin-top:4px!important}
 @media(max-width:700px){.nx-kf{grid-template-columns:1fr}.nx-rate{grid-template-columns:1fr}.nx-rate .r{text-align:left}}
+.max-w-\[1831px\]:has(>[data-rr-page]){max-width:none!important}
+.nx-objl{margin:0 0 12px}
 /* 체크리스트 */
 .nx-plist{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px rgb(var(--slate-200))}
 .nx-plist>section{border-radius:0!important;box-shadow:none!important;border-top:1px solid rgb(var(--slate-200))}
@@ -6832,6 +6834,10 @@ function NxTeamOkr({ team, calc }) {
     })
   );
 }
+function NxObjLine({ o, calc }) {
+  const st = o.mod === "폐기" ? STATUS.none : statusOf(calc.rate[o.uid], calc.elapsed);
+  return nxh("div", { className: "nx-ob-h nx-objl" }, nxh("span", { className: "lab" }, "OBJECTIVE", o.code && o.code !== "O" ? " " + o.code : ""), nxh("p", null, String(o.name || "").replace(/\s*\n\s*/g, " ")), nxh("div", { className: "v" }, nxh("b", { className: "nx-t-" + st.key }, pct(calc.rate[o.uid])), nxh(NxBar, { rate: calc.rate[o.uid], st, elapsed: calc.elapsed, h: 8 })));
+}
 function NxKrHead({ k, ki, o, oi, calc, editing, edit, at, setConfirm }) {
   const rate = calc.rate[k.uid], st = k.mod === "폐기" ? STATUS.none : statusOf(rate, calc.elapsed);
   const grp = k.ins.some((i) => i.mergeUp);
@@ -6966,7 +6972,7 @@ function NxOkrEdit({ state, calc, update, team, say, editable }) {
         nxh("button", { type: "button", className: "nx-tn o" + (cur === o.uid ? " on" : "") + (o.mod === "폐기" ? " drop" : ""), onClick: () => setSel(o.uid), title: String(o.name || "") }, nxh("span", { className: "ok" }, "O"), nxh("span", { className: "t" }, String(o.name || "").replace(/\s*\n\s*/g, " ")), v(calc.rate[o.uid])),
         o.krs.map((k) => nxh(React.Fragment, { key: k.uid },
           nxh("button", { type: "button", className: "nx-tn kr" + (cur === k.uid ? " on" : "") + (k.mod === "폐기" ? " drop" : ""), onClick: () => setSel(k.uid), title: k.name }, nxh("span", { className: "nx-dot nx-dot-" + (k.mod === "폐기" ? "none" : statusOf(calc.rate[k.uid], el).key) }), nxh("span", { className: "t" }, nxh("b", null, k.code), " ", k.name), v(calc.rate[k.uid])),
-          k.ins.map((i) => nxh("button", { key: i.uid, type: "button", className: "nx-tn in" + (i.mod === "폐기" ? " drop" : ""), onClick: () => setSel(k.uid), title: i.name }, nxh("span", { className: "nx-num" }, i.code), nxh("span", { className: "t" }, i.name), v(calc.rate[i.uid])))
+          cur === k.uid && k.ins.map((i) => nxh("button", { key: i.uid, type: "button", className: "nx-tn in" + (i.mod === "폐기" ? " drop" : ""), onClick: () => setSel(k.uid), title: i.name }, nxh("span", { className: "nx-num" }, i.code), nxh("span", { className: "t" }, i.name), v(calc.rate[i.uid])))
         ))
       )),
       editable && nxh("div", { className: "nx-add" }, nxh("button", { type: "button", onClick: addKr, disabled: !o0 }, "+ KR 추가"), nxh("button", { type: "button", onClick: addO }, "+ Objective 추가"))
@@ -7140,7 +7146,7 @@ function ObjectiveBlock({ team, o, oi, calc, editing, edit, setConfirm, krCmd, n
   const rate = calc.rate[o.uid];
   const st = statusOf(rate, calc.elapsed);
   const at = (t) => t.objectives[oi];
-  return /* @__PURE__ */ React.createElement("div", { className: "px-4 py-4 sm:px-5" }, (!nxSel || nxSel === o.uid) && /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-3 rounded-xl border-l-[6px] border-l-indigo-600 bg-indigo-50 px-4 py-3.5 ring-1 ring-inset ring-indigo-200 lg:flex-row lg:items-center" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0 flex-1" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-2.5 py-1 text-[15.5px] font-bold tracking-wide text-white" }, /* @__PURE__ */ React.createElement(Icon, { name: "Target", size: 16, strokeWidth: 2.5 }), "OBJECTIVE", !editing && o.code && o.code !== "O" ? ` ${o.code}` : ""), editing && /* @__PURE__ */ React.createElement(TextInput, { className: "!w-24 font-mono", value: o.code, ariaLabel: "Objective ID", onChange: (v) => edit((t) => {
+  return /* @__PURE__ */ React.createElement("div", { className: "px-4 py-4 sm:px-5" }, nxSel && nxSel !== o.uid ? /* @__PURE__ */ React.createElement(NxObjLine, { o, calc }) : /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-3 rounded-xl border-l-[6px] border-l-indigo-600 bg-indigo-50 px-4 py-3.5 ring-1 ring-inset ring-indigo-200 lg:flex-row lg:items-center" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0 flex-1" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-2.5 py-1 text-[15.5px] font-bold tracking-wide text-white" }, /* @__PURE__ */ React.createElement(Icon, { name: "Target", size: 16, strokeWidth: 2.5 }), "OBJECTIVE", !editing && o.code && o.code !== "O" ? ` ${o.code}` : ""), editing && /* @__PURE__ */ React.createElement(TextInput, { className: "!w-24 font-mono", value: o.code, ariaLabel: "Objective ID", onChange: (v) => edit((t) => {
     at(t).code = v;
   }) }), !editing && /* @__PURE__ */ React.createElement(ModChip, { mod: o.mod }), !editing && /* @__PURE__ */ React.createElement(StatusBadge, { status: o.mod === "폐기" ? STATUS.none : st, size: "sm" }), editing && /* @__PURE__ */ React.createElement(Select, { className: "w-32", value: o.mod, ariaLabel: "수정/폐기 구분", onChange: (v) => edit((t) => {
     at(t).mod = v;

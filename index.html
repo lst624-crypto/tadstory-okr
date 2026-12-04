@@ -70,6 +70,11 @@ button.nx-tr:hover{background:rgb(var(--slate-50))}button.nx-tr:focus-visible{ou
 .nx-wr{display:grid;grid-template-columns:86px minmax(0,1fr) 220px;gap:16px;padding:15px 0;border-top:1px solid rgb(var(--slate-200));align-items:start}
 .nx-wr .nx-code{justify-self:start}.nx-wr .nm{margin:0 0 6px;font-size:17.5px;font-weight:700;color:rgb(var(--slate-900))}
 .nx-wr ul{margin:0;padding-left:22px;list-style:disc;font-size:16.5px;line-height:1.6;color:rgb(var(--slate-700))}.nx-wr .none{font-size:16px;color:rgb(var(--slate-400))}
+.nx-tx{display:grid;gap:2px;font-size:16.5px;line-height:1.6;color:rgb(var(--slate-700))}
+.nx-tx .ln{display:flex;align-items:baseline;gap:6px}.nx-tx .mk{flex:none;min-width:12px;color:rgb(var(--slate-400));font-weight:700}
+.nx-tx .tx{min-width:0;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.nx-tx .hd{font-weight:700;color:rgb(var(--slate-900))}.nx-tx .hd .mk{color:rgb(var(--indigo-600))}.nx-tx .hd:not(:first-child){margin-top:8px}
+.nx-tx .l2 .tx{color:rgb(var(--slate-500));font-size:15.5px}
 .nx-wr .m{display:grid;gap:7px}.nx-wr .vals{display:flex;justify-content:space-between;gap:8px;font-size:15px;color:rgb(var(--slate-500));font-variant-numeric:tabular-nums}.nx-wr .vals b{font-size:17px;color:rgb(var(--slate-900))}.nx-wr .vals .ar{color:rgb(var(--indigo-700));font-weight:700}
 .nx-empty{padding:16px 0;border-top:1px solid rgb(var(--slate-200));font-size:16.5px;color:rgb(var(--slate-500))}
 @media(max-width:1000px){.nx-wl{grid-template-columns:1fr}.nx-rail{display:flex;gap:6px;overflow-x:auto}.nx-rail h4{display:none}.nx-rt{min-width:210px}}
@@ -6885,6 +6890,28 @@ function NxKrHead({ k, ki, o, oi, calc, editing, edit, at, setConfirm }) {
     nxh("div", { className: "nx-insh" }, nxh("h4", null, "실행 과제(IN) ", k.ins.length, "개"), nxh("span", null, "현재값은 주간 OKR에서 입력 · 여기서는 목표값만"))
   );
 }
+function nxTextRows(txt) {
+  const rows = [];
+  let seenHead = false, lastLv = 0;
+  String(txt || "").replace(/\r/g, "").split("\n").forEach((raw) => {
+    if (!raw.trim()) return;
+    const sp = raw.match(/^[ \t　]*/)[0].replace(/\t/g, "  ").length;
+    const t = raw.trim();
+    let m = t.match(/^(※|[-–—]|[*•·▪◦]|\d+[.)])\s*/), mk = m ? m[1] : "", body = m ? t.slice(m[0].length) : t;
+    let kind = "plain", lv;
+    if (mk === "※") { kind = "hd"; lv = 0; seenHead = true; }
+    else if (mk) { const dash = /^[-–—]$/.test(mk) || /^\d/.test(mk); lv = (seenHead ? 1 : 0) + (dash ? (!seenHead && sp >= 2 ? 1 : 0) : 1); }
+    else { lv = lastLv; }
+    if (kind !== "plain" && !body) body = "";
+    rows.push({ kind, lv, mk, body });
+    lastLv = lv;
+  });
+  return rows;
+}
+function NxText({ txt }) {
+  const rows = nxTextRows(txt);
+  return nxh("div", { className: "nx-tx" }, rows.map((r, j) => nxh("div", { key: j, className: "ln" + (r.kind === "hd" ? " hd" : "") + (r.lv >= 2 ? " l2" : ""), style: { paddingLeft: r.lv * 20 } }, r.mk ? nxh("span", { className: "mk" }, r.mk) : nxh("span", { className: "mk" }), nxh("span", { className: "tx" }, r.body))));
+}
 function nxLines(txt) {
   const out = [];
   String(txt || "").split(/\n+/).forEach((x) => {
@@ -6934,7 +6961,7 @@ function NxWeekly({ state, calc, tab, setTab }) {
           nxh("div", { className: "nx-sec" }, nxh("div", { className: "nx-sec-h" }, nxh("h4", null, "이번 주 한 일"), nxh("span", null, w.thisWeek.length, "건")),
             w.thisWeek.length === 0 ? nxh("p", { className: "nx-empty" }, "적힌 내용이 없어요.") : w.thisWeek.map((row, i) => {
               const d = deriveThisWeek(row, calc, locked), ls = nxLines(row.content);
-              return nxh("div", { key: row.uid || i, className: "nx-wr" }, nxh("span", { className: "nx-code" }, d.code || "—"), nxh("div", null, nxh("p", { className: "nm" }, nameOf(row) || "(과제명 없음)"), ls.length ? nxh("ul", null, ls.map((x, j) => nxh("li", { key: j }, x))) : nxh("span", { className: "none" }, "진행 내용 없음")),
+              return nxh("div", { key: row.uid || i, className: "nx-wr" }, nxh("span", { className: "nx-code" }, d.code || "—"), nxh("div", null, nxh("p", { className: "nm" }, nameOf(row) || "(과제명 없음)"), ls.length ? nxh(NxText, { txt: row.content }) : nxh("span", { className: "none" }, "진행 내용 없음")),
                 nxh("div", { className: "m" }, nxh("div", { className: "vals" }, nxh("span", null, "현재 ", nxh("b", null, fmtNum(d.current)), " / ", fmtNum(d.target)), nxh("b", null, pct(d.rate))), nxh(NxBar, { rate: d.rate, st: STATUS.none, h: 8, fill: "nx-pf-brand" })));
             })),
           nxh("div", { className: "nx-sec" }, nxh("div", { className: "nx-sec-h" }, nxh("h4", null, "다음 주 할 일"), nxh("span", null, w.nextWeek.length, "건 · 막대의 연한 부분 = 다음 주 예정")),
@@ -6942,7 +6969,7 @@ function NxWeekly({ state, calc, tab, setTab }) {
               const d = deriveNextWeek(row, calc, locked), ls = nxLines(row.plan);
               const cur = isNum(d.current) ? d.current : 0, pl = isNum(row.planned) ? row.planned : null, tg = d.target;
               const a = isNum(tg) && tg > 0 ? clamp01(cur / tg) * 100 : 0, b = isNum(tg) && tg > 0 && isNum(pl) ? clamp01(pl / tg) * 100 : a;
-              return nxh("div", { key: row.uid || i, className: "nx-wr" }, nxh("span", { className: "nx-code" }, d.code || "—"), nxh("div", null, nxh("p", { className: "nm" }, nameOf(row) || "(과제명 없음)"), ls.length ? nxh("ul", null, ls.map((x, j) => nxh("li", { key: j }, x))) : nxh("span", { className: "none" }, "계획 내용 없음")),
+              return nxh("div", { key: row.uid || i, className: "nx-wr" }, nxh("span", { className: "nx-code" }, d.code || "—"), nxh("div", null, nxh("p", { className: "nm" }, nameOf(row) || "(과제명 없음)"), ls.length ? nxh(NxText, { txt: row.plan }) : nxh("span", { className: "none" }, "계획 내용 없음")),
                 nxh("div", { className: "m" }, nxh("div", { className: "vals" }, nxh("span", null, fmtNum(d.current), " ", nxh("span", { className: "ar" }, "→ ", isNum(pl) ? fmtNum(pl) : "-"), " / ", fmtNum(tg)), nxh("b", null, pct(d.expected))),
                   nxh("span", { className: "nx-pb", style: { height: 8 } }, nxh("span", { className: "nx-pf nx-pf-plan", style: { width: Math.max(a, b) + "%" } }), nxh("span", { className: "nx-pf nx-pf-mute", style: { width: Math.min(a, b) + "%" } }))));
             }))

@@ -281,6 +281,10 @@ aside.bg-side [data-account] .block.truncate.text-side-mute{display:none}
 .sb-av{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgb(var(--brand-600));color:#fff;font-weight:800;font-size:14px}
 aside.bg-side .ml-\[21px\]{margin-left:30px;padding-left:4px;border-left:0}
 aside.bg-side .ml-\[21px\] button{font-size:16.5px}
+aside.bg-side nav button>span.rounded.bg-side-line{background:rgb(86 132 72 / .13)!important;color:rgb(70 110 58)!important}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) aside.bg-side nav button>span.rounded.bg-side-line{background:rgb(122 165 103 / .2)!important;color:rgb(190 222 170)!important}}
+:root[data-theme="dark"] aside.bg-side nav button>span.rounded.bg-side-line{background:rgb(122 165 103 / .2)!important;color:rgb(190 222 170)!important}
+aside.bg-side nav button.bg-indigo-600>span.rounded.bg-side-line{background:rgba(255,255,255,.22)!important;color:#fff!important}
 
 /* ── Main › 주간 OKR: 주차 이동을 제목 옆으로 ── */
 @media(min-width:1280px){.nx-wkroot>.nx-wk{margin-top:-74px;margin-left:190px;width:max-content;position:relative;z-index:1}}
@@ -298,31 +302,60 @@ section.wk-tbl .overflow-x-auto{overflow:visible!important}
 section.wk-tbl table{display:block;min-width:0!important;width:100%}
 section.wk-tbl colgroup,section.wk-tbl thead{display:none}
 section.wk-tbl tbody{display:flex;flex-direction:column;gap:12px;padding:8px 16px 16px}
-section.wk-tbl tr:not(:has(td[colspan])){position:relative;display:grid;grid-template-columns:minmax(0,1fr) 132px;column-gap:14px;row-gap:8px;padding:14px 16px;border-radius:18px;background:rgb(var(--surface) / .8);box-shadow:0 1px 3px rgba(0,0,0,.05)}
-section.wk-tbl tr:not(:has(td[colspan])) td{padding:0!important;border:0!important;text-align:left!important;min-width:0}
-section.wk-tbl tr:not(:has(td[colspan])) td:nth-child(1){display:none}
-section.wk-tbl tr td:nth-child(2){grid-column:1;grid-row:1}
-section.wk-tbl tr td:nth-child(3){grid-column:1;grid-row:2/4}
-section.wk-tbl tr td:nth-child(6){grid-column:2;grid-row:1}
-section.wk-tbl tr td:nth-child(4){grid-column:2;grid-row:2;font-size:14px;color:rgb(var(--slate-500))}
-section.wk-tbl tr td:nth-child(5){grid-column:2;grid-row:3;font-size:14px;color:rgb(var(--slate-500))}
-section.wk-tbl tr td:nth-child(7){grid-column:1/-1;grid-row:4}
-section.wk-tbl.wk-this tr td:nth-child(8):not(:last-child){grid-column:1/-1;grid-row:5}
-section.wk-tbl tr:not(:has(td[colspan])) td:last-child{grid-row:auto;grid-column:auto;position:absolute;top:6px;right:6px}
-section.wk-tbl tr td:nth-child(4)>div,section.wk-tbl tr td:nth-child(5)>div{padding:0!important;display:inline;font-size:14px!important}
-section.wk-tbl tr td:nth-child(6)::before,section.wk-tbl tr td:nth-child(4)::before,section.wk-tbl tr td:nth-child(5)::before{display:block;font-size:13px;font-weight:600;color:rgb(var(--slate-500));margin-bottom:3px}
-section.wk-tbl tr td:nth-child(4)::before{content:"목표";display:inline;margin-right:6px}
-section.wk-this tr td:nth-child(6)::before{content:"현재값"}
-section.wk-this tr td:nth-child(5)::before{content:"지난주 예정";display:inline;margin-right:6px}
-section.wk-next tr td:nth-child(6)::before{content:"예정값"}
-section.wk-next tr td:nth-child(5)::before{content:"현재";display:inline;margin-right:6px}
-section.wk-tbl tr td:nth-child(6) input{font-size:20px;font-weight:800;text-align:left}
-section.wk-tbl tr td:nth-child(6)>div{padding-top:0!important}
-@media(min-width:1280px){
- div.flex.flex-col.gap-5:has(>section.wk-tbl){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
- div.flex.flex-col.gap-5:has(>section.wk-tbl)>:not(section.wk-tbl){grid-column:1/-1}}
+section.wk-tbl tr:not(:has(td[colspan])){position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:14px 16px;border-radius:18px;background:rgb(var(--surface) / .8);box-shadow:0 1px 3px rgba(0,0,0,.05)}
+section.wk-tbl tr:not(:has(td[colspan])) td{padding:0!important;border:0!important;text-align:left!important;min-width:0;flex:none}
+section.wk-tbl tr:not(:has(td[colspan])) td:nth-child(1){order:1;align-self:flex-start}
+section.wk-tbl tr:not(:has(td[colspan])) td:nth-child(1)>div{padding-top:2px!important}
+section.wk-tbl tr:not(:has(td[colspan])) td:nth-child(2){order:2;flex:1 1 0;padding-right:30px!important}
+section.wk-tbl tr:not(:has(td[colspan])) td:nth-child(3){order:3;flex-basis:100%}
+section.wk-this tr:not(:has(td[colspan])) td:nth-child(6){order:4}
+section.wk-this tr:not(:has(td[colspan])) td:nth-child(4){order:5}
+section.wk-this tr:not(:has(td[colspan])) td:nth-child(5){order:6}
+section.wk-next tr:not(:has(td[colspan])) td:nth-child(5){order:4}
+section.wk-next tr:not(:has(td[colspan])) td:nth-child(6){order:5}
+section.wk-next tr:not(:has(td[colspan])) td:nth-child(4){order:6}
+section.wk-tbl tr:not(:has(td[colspan])) td:nth-child(7){order:7;flex-basis:100%}
+section.wk-tbl tr td:nth-child(7) .flex-col{flex-direction:column-reverse;gap:6px}
+section.wk-tbl tr td:nth-child(7) .flex-col>span{align-self:flex-end;font-size:17px!important}
+section.wk-this tr:not(:has(td[colspan])) td:nth-child(8):not(:last-child){order:8;flex-basis:100%}
+section.wk-tbl tr:not(:has(td[colspan])) td:last-child{order:9;position:absolute;top:8px;right:8px}
+section.wk-tbl tr td:nth-child(4),section.wk-tbl tr td:nth-child(5){font-size:15px;color:rgb(var(--slate-500));white-space:nowrap}
+section.wk-tbl tr td:nth-child(4)>div,section.wk-tbl tr td:nth-child(5)>div{padding:0!important;display:inline;font-size:15px!important;font-weight:700;color:rgb(var(--slate-700))}
+section.wk-tbl tr td:nth-child(4)::before,section.wk-tbl tr td:nth-child(5)::before{display:inline;margin-right:5px;font-size:14px;font-weight:500;color:rgb(var(--slate-500))}
+section.wk-tbl tr td:nth-child(4)::before{content:"/ 목표"}
+section.wk-this tr td:nth-child(5)::before{content:"· 지난주 예정"}
+section.wk-next tr td:nth-child(5)::before{content:"현재"}
+section.wk-next tr td:nth-child(5)::after{content:"→";margin-left:6px;color:rgb(var(--ci-600));font-weight:700}
+section.wk-tbl tr td:nth-child(6){display:flex;align-items:center;gap:8px}
+section.wk-this tr td:nth-child(6)::before{content:"현재";font-size:14px;color:rgb(var(--slate-500))}
+section.wk-next tr td:nth-child(6)::before{content:"예정";font-size:14px;color:rgb(var(--slate-500))}
+section.wk-tbl tr td:nth-child(6) input{width:104px;height:38px;font-size:18px;font-weight:800;text-align:left}
+section.wk-tbl tr td:nth-child(6)>div{padding-top:0!important;font-size:18px!important}
 div.flex.flex-col.gap-5:has(>section.wk-tbl)>section:first-child .mt-3.flex.flex-col.gap-1\.5,
 div.flex.flex-col.gap-5:has(>section.wk-tbl)>section:first-child>.mt-4.flex.items-start.gap-2{display:none}
+
+
+/* ── 주간 OKR 입력: 읽기 전용과 같은 짜임 ── */
+.nx-wle .nx-rt .nx-ro{font-size:13px;font-weight:600;color:rgb(var(--slate-400))}
+.nx-done{color:rgb(var(--emerald-600))!important}
+.nx-wle>*{min-width:0}@media(max-width:1000px){.nx-wl.nx-wle{grid-template-columns:minmax(0,1fr)}}
+.nx-wde>div.flex.flex-col.gap-5{margin-top:14px}
+.nx-wde section.rounded-2xl{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0!important}
+.nx-wde>div.flex.flex-col.gap-5>section:first-child{padding:0!important}
+.nx-wde>div.flex.flex-col.gap-5>section:first-child .text-\[16px\].font-bold.text-indigo-700{display:none}
+.nx-wde section.wk-tbl>div:first-child{padding:6px 0 6px!important}
+.nx-wde section.wk-tbl tbody{padding:6px 0 0}
+section.wk-tbl>div:first-child>div:first-child{flex-wrap:wrap;row-gap:2px}
+section.wk-tbl>div:first-child h3,section.wk-tbl>div:first-child>div:first-child>span:last-child{white-space:nowrap}
+section.wk-tbl>div:first-child .wk-sub{order:5;flex-basis:100%;padding-left:22px}
+.nx-wde select[class*="min-w-[316px]"]{min-width:0!important;font-size:17px!important;padding-right:38px!important}
+.nx-planbar{display:grid;gap:6px}.nx-planbar .lb{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;font-size:14px;color:rgb(var(--slate-500))}
+.nx-planbar .lb b{font-size:16px;color:rgb(var(--slate-900));font-variant-numeric:tabular-nums;margin-left:3px}
+.nx-planbar .k{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}.nx-planbar .k.cur{background:rgb(var(--ci-600))}.nx-planbar .k.plan{background:rgb(var(--ci-300))}
+.wk-done{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 10px;border-radius:999px;background:rgb(var(--surface));box-shadow:inset 0 0 0 1px rgb(var(--slate-300));font-size:16px;font-weight:700;color:rgb(var(--slate-700));cursor:pointer;user-select:none}
+.wk-done input{width:18px;height:18px;accent-color:rgb(var(--brand-600));cursor:pointer}
+.wk-done:has(input:checked){background:rgb(var(--brand-600) / .12);box-shadow:inset 0 0 0 1px rgb(var(--brand-600) / .5);color:rgb(var(--brand-700))}
+@container (max-width:900px){}
 
 /* ── 제품개발 체크리스트: 왼쪽 연동 IN 링 + 상태 / 오른쪽 제품 목록 ── */
 .nx-clb{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px;align-items:start}
@@ -7113,6 +7146,44 @@ function nxLines(txt) {
   });
   return out;
 }
+function nxCodeCmp(a, b) {
+  const A = String(a || ""), B = String(b || "");
+  if (!A || !B) return A ? -1 : B ? 1 : 0;
+  const pa = A.match(/\d+|\D+/g), pb = B.match(/\d+|\D+/g);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const x = pa[i], y = pb[i];
+    if (x === void 0) return -1;
+    if (y === void 0) return 1;
+    const nx = /^\d+$/.test(x), ny = /^\d+$/.test(y);
+    const c = nx && ny ? Number(x) - Number(y) : x.localeCompare(y, "ko");
+    if (c) return c;
+  }
+  return 0;
+}
+function nxSortIn(rows, codeOf) {
+  return rows.map((r, i) => ({ r, i, c: codeOf(r) })).sort((a, b) => nxCodeCmp(a.c, b.c) || a.i - b.i).map((x) => x.r);
+}
+function NxWeeklyEdit({ state, calc, tab, setTab, update, say }) {
+  const team = state.teams.find((t) => t.id === tab) || state.teams.find((t) => okrTeamEditable(t)) || state.teams[0];
+  if (!team) return null;
+  const ro = !okrTeamEditable(team);
+  const r = calc.teams[team.id];
+  const lastWk = (t) => (t.weeks || [])[(t.weeks || []).length - 1] || null;
+  const cw = lastWk(team);
+  return nxh("div", { className: "nx-wl nx-wle" },
+    nxh("div", { className: "nx-card nx-rail", role: "tablist", "aria-label": "팀 선택" }, nxh("h4", null, "팀 · ", cw ? cw.no + "주차" : "", " 작성 현황"),
+      state.teams.map((t) => {
+        const wk = lastWk(t), ed = okrTeamEditable(t);
+        return nxh("button", { key: t.id, type: "button", role: "tab", "aria-selected": t.id === team.id, className: "nx-rt" + (t.id === team.id ? " on" : ""), onClick: () => setTab(t.id) },
+          nxh("b", null, t.name, !ed && nxh("span", { className: "nx-ro" }, " · 보기만")), nxh("span", { className: "p nx-t-" + statusOf(calc.teams[t.id].overall, calc.elapsed).key }, pct(calc.teams[t.id].overall)),
+          nxh("span", { className: "c" }, wk ? nxh(React.Fragment, null, "금주 ", wk.thisWeek.length, "건 · 차주 ", wk.nextWeek.length, "건 · ", nxh("em", { className: wk.locked ? "nx-mute" : wk.done ? "nx-t-good nx-done" : "nx-t-good" }, wk.locked ? "잠김" : wk.done ? "작성 완료" : "작성 중")) : "주차 없음"));
+      })),
+    nxh("div", { className: "nx-card nx-wd nx-wde" },
+      nxh("div", { className: "nx-wd-h" }, nxh("h3", null, team.name), nxh(NxChip, { st: r.status }), nxh("span", { className: "nx-mute", style: { marginLeft: "auto", fontSize: 16 } }, "담당 ", team.owner || team.name)),
+      ro && nxh(OkrReadOnlyNote, { team, state, onGo: setTab }),
+      nxh(TeamWeekly, { key: team.id + (ro ? ":ro" : ":ed"), mode: ro ? "view" : "edit", state, team, calc, update: ro ? () => {
+      } : update, say })));
+}
 function NxWeekly({ state, calc, tab, setTab }) {
   const team = state.teams.find((t) => t.id === tab) || state.teams[0];
   const [wno, setWno] = useState(null);
@@ -7129,7 +7200,7 @@ function NxWeekly({ state, calc, tab, setTab }) {
     const ix = row.inUid && calc.index[row.inUid];
     return ix && ix.i ? ix.i.name : row.name || "";
   };
-  const lockChip = (wk) => wk && wk.locked ? nxh("span", { className: "nx-st nx-st-none" }, nxh(Icon, { name: "Lock", size: 13 }), "잠김") : nxh("span", { className: "nx-st nx-st-ok" }, nxh("i", null), "작성 중");
+  const lockChip = (wk) => wk && wk.locked ? nxh("span", { className: "nx-st nx-st-none" }, nxh(Icon, { name: "Lock", size: 13 }), "잠김") : wk && wk.done ? nxh("span", { className: "nx-st nx-st-ok" }, nxh(Icon, { name: "CircleCheck", size: 13 }), "작성 완료") : nxh("span", { className: "nx-st nx-st-ok" }, nxh("i", null), "작성 중");
   return nxh("div", { className: "flex flex-col gap-4 nx-wkroot" },
     nxh("div", { className: "nx-wk" },
       nxh("button", { type: "button", className: "nav", disabled: wi <= 0, onClick: () => weeks[wi - 1] && setWno(weeks[wi - 1].no), "aria-label": "이전 주차" }, nxh(Icon, { name: "ChevronLeft", size: 20 })),
@@ -7143,25 +7214,25 @@ function NxWeekly({ state, calc, tab, setTab }) {
           const wk = weekOf(t);
           return nxh("button", { key: t.id, type: "button", role: "tab", "aria-selected": t.id === team.id, className: "nx-rt" + (t.id === team.id ? " on" : ""), onClick: () => setTab(t.id) },
             nxh("b", null, t.name), nxh("span", { className: "p nx-t-" + statusOf(calc.teams[t.id].overall, calc.elapsed).key }, pct(calc.teams[t.id].overall)),
-            nxh("span", { className: "c" }, wk ? nxh(React.Fragment, null, "금주 ", wk.thisWeek.length, "건 · 차주 ", wk.nextWeek.length, "건 · ", nxh("em", { className: wk.locked ? "nx-mute" : "nx-t-good" }, wk.locked ? "잠김" : "작성 중")) : "이 주차 없음"));
+            nxh("span", { className: "c" }, wk ? nxh(React.Fragment, null, "금주 ", wk.thisWeek.length, "건 · 차주 ", wk.nextWeek.length, "건 · ", nxh("em", { className: wk.locked ? "nx-mute" : wk.done ? "nx-t-good nx-done" : "nx-t-good" }, wk.locked ? "잠김" : wk.done ? "작성 완료" : "작성 중")) : "이 주차 없음"));
         })),
       nxh("div", { className: "nx-card nx-wd" },
         nxh("div", { className: "nx-wd-h" }, nxh("h3", null, team.name), nxh(NxChip, { st: r.status }), nxh("span", { className: "nx-mute", style: { marginLeft: "auto", fontSize: 16 } }, "담당 ", team.owner || team.name)),
         !w ? nxh("p", { className: "nx-empty" }, "아직 주차가 없어요.") : nxh("div", { className: "nx-2c" },
           nxh("div", { className: "nx-sec" }, nxh("div", { className: "nx-sec-h" }, nxh("h4", null, "이번 주 한 일"), nxh("span", null, w.thisWeek.length, "건")),
-            w.thisWeek.length === 0 ? nxh("p", { className: "nx-empty" }, "적힌 내용이 없어요.") : w.thisWeek.map((row, i) => {
+            w.thisWeek.length === 0 ? nxh("p", { className: "nx-empty" }, "적힌 내용이 없어요.") : nxSortIn(w.thisWeek, (row) => deriveThisWeek(row, calc, locked).code).map((row, i) => {
               const d = deriveThisWeek(row, calc, locked), ls = nxLines(row.content);
               return nxh("div", { key: row.uid || i, className: "nx-wr" }, nxh("span", { className: "nx-code" }, d.code || "—"), nxh("div", null, nxh("p", { className: "nm" }, nameOf(row) || "(과제명 없음)"), ls.length ? nxh(NxText, { txt: row.content }) : nxh("span", { className: "none" }, "진행 내용 없음")),
                 nxh("div", { className: "m" }, nxh("div", { className: "vals" }, nxh("span", null, "현재 ", nxh("b", null, fmtNum(d.current)), " / ", fmtNum(d.target)), nxh("b", null, pct(d.rate))), nxh(NxBar, { rate: d.rate, st: STATUS.none, h: 8, fill: "nx-pf-brand" })));
             })),
           nxh("div", { className: "nx-sec" }, nxh("div", { className: "nx-sec-h" }, nxh("h4", null, "다음 주 할 일"), nxh("span", null, w.nextWeek.length, "건 · 막대의 연한 부분 = 다음 주 예정")),
-            w.nextWeek.length === 0 ? nxh("p", { className: "nx-empty" }, "적힌 계획이 없어요.") : w.nextWeek.map((row, i) => {
+            w.nextWeek.length === 0 ? nxh("p", { className: "nx-empty" }, "적힌 계획이 없어요.") : nxSortIn(w.nextWeek, (row) => deriveNextWeek(row, calc, locked).code).map((row, i) => {
               const d = deriveNextWeek(row, calc, locked), ls = nxLines(row.plan);
               const cur = isNum(d.current) ? d.current : 0, pl = isNum(row.planned) ? row.planned : null, tg = d.target;
               const a = isNum(tg) && tg > 0 ? clamp01(cur / tg) * 100 : 0, b = isNum(tg) && tg > 0 && isNum(pl) ? clamp01(pl / tg) * 100 : a;
               return nxh("div", { key: row.uid || i, className: "nx-wr" }, nxh("span", { className: "nx-code" }, d.code || "—"), nxh("div", null, nxh("p", { className: "nm" }, nameOf(row) || "(과제명 없음)"), ls.length ? nxh(NxText, { txt: row.plan }) : nxh("span", { className: "none" }, "계획 내용 없음")),
                 nxh("div", { className: "m" }, nxh("div", { className: "vals" }, nxh("span", null, fmtNum(d.current), " ", nxh("span", { className: "ar" }, "→ ", isNum(pl) ? fmtNum(pl) : "-"), " / ", fmtNum(tg)), nxh("b", null, pct(d.expected))),
-                  nxh("span", { className: "nx-pb", style: { height: 8 } }, nxh("span", { className: "nx-pf nx-pf-plan", style: { width: Math.max(a, b) + "%" } }), nxh("span", { className: "nx-pf nx-pf-mute", style: { width: Math.min(a, b) + "%" } }))));
+                  nxh("span", { className: "nx-pb", style: { height: 8 } }, nxh("span", { className: "nx-pf nx-pf-plan", style: { width: Math.max(a, b) + "%" } }), nxh("span", { className: "nx-pf nx-pf-brand", style: { width: Math.min(a, b) + "%" } }))));
             }))
         )
       )
@@ -7274,6 +7345,15 @@ function NxProdSide({ state, cl, calc, items, dropItems, editing, update }) {
         nxh("div", null, nxh("b", { style: { color: "rgb(var(--ci-600))" } }, cnt("doing")), nxh("span", null, "진행 중")),
         nxh("div", null, nxh("b", { style: { color: "rgb(var(--slate-400))" } }, dropItems.length + cnt("drop")), nxh("span", null, "드랍")))),
     nxh("details", { className: "nx-pmore" }, nxh("summary", null, "계산 방식 · 반영 구분 보기"), nxh(LinkPanel, { state, cl, calc, editing, update })));
+}
+function NxPlanBar({ cur, plan, target, expected }) {
+  const t = isNum(target) && target > 0 ? target : null;
+  const a = t && isNum(cur) ? clamp01(cur / t) : 0;
+  const hasPlan = isNum(expected) || isNum(plan);
+  const b = isNum(expected) ? clamp01(expected) : t && isNum(plan) ? clamp01(plan / t) : a;
+  return nxh("div", { className: "nx-planbar" },
+    nxh("div", { className: "lb" }, nxh("span", null, nxh("i", { className: "k cur" }), "현재", nxh("b", null, pct(a)), isNum(cur) ? nxh("span", null, " (", fmtNum(cur), ")") : null), nxh("span", null, nxh("i", { className: "k plan" }), "예정", nxh("b", null, hasPlan ? pct(b) : "-"), isNum(plan) ? nxh("span", null, " (", fmtNum(plan), ")") : null)),
+    nxh("span", { className: "nx-pb", style: { height: 10 } }, nxh("span", { className: "nx-pf nx-pf-plan", style: { width: Math.max(a, b) * 100 + "%" } }), nxh("span", { className: "nx-pf nx-pf-brand", style: { width: Math.min(a, b) * 100 + "%" } })));
 }
 function NxAdminHelp() {
   const rows = [["체크포인트 저장 · 되돌리기", "지금 상태를 저장해 두고 언제든 되돌려요"], ["전체 기간 설정", "OKR 기간(시작일 ~ 종료일)을 정해요"], ["새 시즌 시작", "지금 시즌을 보관하고 새 분기를 시작해요"], ["메뉴 순서 · 공개 설정", "완성 안 된 메뉴는 잠가 둘 수 있어요"], ["메뉴 이름 · 숨김 · 추가", ""], ["원본 대조 검증", "엑셀 원본과 숫자를 비교해요"], ["JSON 내보내기 / 가져오기", "백업 파일로 저장하거나 되살려요"]];
@@ -7559,8 +7639,7 @@ function WeeklyTasks({ mode = "view", state, calc, update, tab, setTab, say, onE
       right: /* @__PURE__ */ React.createElement(Btn, { icon: isEdit ? "Eye" : "Pencil", onClick: onEdit }, isEdit ? "Main에서 보기" : "OKR 입력에서 수정")
     },
     null
-  ), isEdit ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Tabs, { tabs, value: team ? tab : "summary", onChange: setTab }), !team && /* @__PURE__ */ React.createElement(WeeklySummary, { state, calc, onOpen: setTab, isEdit }), ro && /* @__PURE__ */ React.createElement(OkrReadOnlyNote, { team, state, onGo: setTab }), team && /* @__PURE__ */ React.createElement(TeamWeekly, { key: team.id + mode + (ro ? ":ro" : ""), mode: ro ? "view" : mode, state, team, calc, update: ro ? () => {
-  } : update, say })) : /* @__PURE__ */ React.createElement(NxWeekly, { state, calc, tab, setTab }));
+  ), isEdit ? React.createElement(NxWeeklyEdit, { state, calc, tab, setTab, update, say }) : /* @__PURE__ */ React.createElement(NxWeekly, { state, calc, tab, setTab }));
 }
 function WeeklySummary({ state, calc, onOpen, isEdit }) {
   return /* @__PURE__ */ React.createElement("div", { className: "grid gap-4 md:grid-cols-2 2xl:grid-cols-3" }, state.teams.map((t) => {
@@ -7623,7 +7702,7 @@ function TeamWeekly({ mode = "view", state, team, calc, update, say }) {
       onChange: (e) => setSel(Number(e.target.value)),
       className: "h-11 min-w-[316px] sm:min-w-[371px] appearance-none rounded-lg border-0 bg-surface pl-4 pr-11 text-[22px] font-bold tabular-nums text-slate-900 ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
     },
-    team.weeks.map((x, i) => /* @__PURE__ */ React.createElement("option", { key: x.no + "-" + i, value: i }, `${x.no}주차  (${dotDate(x.start)} ~ ${dotDate(x.end).slice(5)})  ${x.locked ? "· 잠김" : "· 작성 중"}`))
+    team.weeks.map((x, i) => /* @__PURE__ */ React.createElement("option", { key: x.no + "-" + i, value: i }, `${x.no}주차  (${dotDate(x.start)} ~ ${dotDate(x.end).slice(5)})  ${x.locked ? "· 잠김" : x.done ? "· 작성 완료" : "· 작성 중"}`))
   ), /* @__PURE__ */ React.createElement(Icon, { name: "ChevronDown", size: 22, className: "pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500" })), /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -7634,7 +7713,13 @@ function TeamWeekly({ mode = "view", state, team, calc, update, say }) {
       className: "flex h-11 w-11 items-center justify-center rounded-lg bg-surface text-slate-600 ring-1 ring-inset ring-slate-300 hover:bg-slate-50 disabled:opacity-40"
     },
     /* @__PURE__ */ React.createElement(Icon, { name: "ChevronRight", size: 22 })
-  ), locked ? /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-[16px] font-bold text-slate-600 ring-1 ring-inset ring-slate-300" }, /* @__PURE__ */ React.createElement(Icon, { name: "Lock", size: 16 }), "잠긴 주차") : /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-[16px] font-bold text-emerald-700 ring-1 ring-inset ring-emerald-200" }, /* @__PURE__ */ React.createElement(Icon, { name: "Pencil", size: 16 }), "작성 중")), /* @__PURE__ */ React.createElement("div", { className: "text-[17px] text-slate-500" }, "기준일자 ", dotDate(todayISO()), " · OKR 기간 ", dotDate(state.period.start), " ~ ", dotDate(state.period.end), " · 전체 ", team.weeks.length, "개 주차")), canEdit && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, locked && canAdminPw() && /* @__PURE__ */ React.createElement(Btn, { icon: "LockOpen", onClick: () => setGate({ title: `${w.no}주차 잠금 해제`, desc: "잠금을 풀면 이 주차의 값이 다시 전사 OKR과 실시간 연동되고 편집할 수 있습니다.", run: () => {
+  ), locked ? /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-[16px] font-bold text-slate-600 ring-1 ring-inset ring-slate-300" }, /* @__PURE__ */ React.createElement(Icon, { name: "Lock", size: 16 }), "잠긴 주차") : React.createElement(React.Fragment, null, React.createElement("span", { className: cx("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[16px] font-bold ring-1 ring-inset", w.done ? "bg-emerald-600 text-white ring-emerald-600" : "bg-emerald-50 text-emerald-700 ring-emerald-200") }, React.createElement(Icon, { name: w.done ? "CircleCheck" : "Pencil", size: 16 }), w.done ? "작성 완료" : "작성 중"), canEdit && React.createElement("label", { className: "wk-done" }, React.createElement("input", { type: "checkbox", checked: !!w.done, onChange: (e) => {
+      const v = e.target.checked;
+      editW((wk) => {
+        wk.done = v;
+      });
+      say(v ? `${w.no}주차 작성 완료로 표시했어요.` : `${w.no}주차 작성 완료를 풀었어요.`);
+    } }), "작성 완료"))), /* @__PURE__ */ React.createElement("div", { className: "text-[17px] text-slate-500" }, "기준일자 ", dotDate(todayISO()), " · OKR 기간 ", dotDate(state.period.start), " ~ ", dotDate(state.period.end), " · 전체 ", team.weeks.length, "개 주차")), canEdit && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, locked && canAdminPw() && /* @__PURE__ */ React.createElement(Btn, { icon: "LockOpen", onClick: () => setGate({ title: `${w.no}주차 잠금 해제`, desc: "잠금을 풀면 이 주차의 값이 다시 전사 OKR과 실시간 연동되고 편집할 수 있습니다.", run: () => {
     editW((wk) => {
       wk.locked = false;
     });
@@ -7707,7 +7792,7 @@ function NextWeekTable({ team, w, locked, ro, calc, opts, editW, setConfirm, sor
       x.plan = v;
     }) })), /* @__PURE__ */ React.createElement("td", { className: cx(TD, "text-right tabular-nums") }, /* @__PURE__ */ React.createElement("div", { className: "pt-1.5" }, fmtNum(d.target))), /* @__PURE__ */ React.createElement("td", { className: cx(TD, "text-right tabular-nums font-semibold") }, /* @__PURE__ */ React.createElement("div", { className: "pt-1.5" }, fmtNum(d.current))), /* @__PURE__ */ React.createElement("td", { className: cx(TD, "text-right") }, ro ? /* @__PURE__ */ React.createElement("div", { className: "pt-1.5 font-semibold tabular-nums" }, fmtNum(r.planned)) : /* @__PURE__ */ React.createElement(NumInput, { value: r.planned, ariaLabel: "예정값", placeholder: "누적 예정값", onCommit: (v) => set((x) => {
       x.planned = v;
-    }) })), /* @__PURE__ */ React.createElement("td", { className: TD }, /* @__PURE__ */ React.createElement("div", { className: "pt-1" }, /* @__PURE__ */ React.createElement(RateCell, { rate: d.expected, elapsed: calc.elapsed }))), /* @__PURE__ */ React.createElement("td", { className: cx(TD, "text-center") }, !ro && /* @__PURE__ */ React.createElement(
+    }) })), /* @__PURE__ */ React.createElement("td", { className: TD }, /* @__PURE__ */ React.createElement("div", { className: "pt-1" }, /* @__PURE__ */ React.createElement(NxPlanBar, { cur: d.current, plan: r.planned, target: d.target, expected: d.expected }))), /* @__PURE__ */ React.createElement("td", { className: cx(TD, "text-center") }, !ro && /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",

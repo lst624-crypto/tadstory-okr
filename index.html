@@ -50,9 +50,9 @@
 .nx-krs .row{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;font-size:15px}
 .nx-krs .row .nm{color:rgb(var(--slate-600));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nx-krs .row .p{font-weight:700;font-variant-numeric:tabular-nums}
 .nx-2c{display:grid;grid-template-columns:1fr;gap:6px 22px}
-@media(min-width:1280px){.nx-2c{grid-template-columns:1fr 1fr}.nx-2c .nx-sec{margin-top:16px}
- .nx-2c .nx-wr{grid-template-columns:auto minmax(0,1fr);gap:10px 12px;background:rgb(var(--surface) / .72);border:0;border-radius:16px;padding:14px 16px;margin-top:10px}
- .nx-2c .nx-wr .m{grid-column:1/-1}}
+.nx-2c .nx-sec{margin-top:18px}
+.nx-2c .nx-wr{background:rgb(var(--surface) / .72);border:0;border-radius:16px;padding:14px 18px;margin-top:10px}
+@media(max-width:900px){.nx-2c .nx-wr{grid-template-columns:auto minmax(0,1fr)}.nx-2c .nx-wr .m{grid-column:1/-1}}
 @media(max-width:1100px){.nx-cs,.nx-tg{grid-template-columns:1fr}.nx-tg-l{position:static}}
 .nx-kr-h .nm em{white-space:nowrap}
 .nx-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
@@ -326,7 +326,7 @@ div.flex.flex-col.gap-5:has(>section.wk-tbl)>section:first-child>.mt-4.flex.item
 
 /* ── 제품개발 체크리스트: 왼쪽 연동 IN 링 + 상태 / 오른쪽 제품 목록 ── */
 .nx-clb{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px;align-items:start}
-.nx-clb>.nx-pside{display:flex;flex-direction:column;gap:16px;position:sticky;top:12px}
+.nx-clb{row-gap:16px}.nx-clb>.nx-pside{grid-column:1;grid-row:1/span 50;display:flex;flex-direction:column;gap:16px;position:sticky;top:12px;align-self:start}.nx-clb>:not(.nx-pside){grid-column:2;min-width:0}
 .nx-pring{padding:20px 22px;display:flex;flex-direction:column;align-items:center;gap:12px}
 .nx-pring .hd{align-self:stretch;font-size:14.5px;font-weight:700;color:rgb(var(--slate-500))}
 .nx-pring .nm{align-self:stretch;font-size:16.5px;font-weight:700;line-height:1.5;color:rgb(var(--slate-900))}
@@ -334,7 +334,10 @@ div.flex.flex-col.gap-5:has(>section.wk-tbl)>section:first-child>.mt-4.flex.item
 .nx-pcnt .g{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}.nx-pcnt b{display:block;font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}.nx-pcnt span{font-size:14px;color:rgb(var(--slate-500))}
 .nx-pmore{border-radius:22px}.nx-pmore>summary{cursor:pointer;list-style:none;padding:12px 18px;font-size:15px;font-weight:700;color:rgb(var(--brand-700));border-radius:999px;background:rgb(var(--brand-600) / .1);text-align:center}
 .nx-pmore>summary::-webkit-details-marker{display:none}.nx-pmore[open]>summary{margin-bottom:12px}
-@media(max-width:1100px){.nx-clb{grid-template-columns:1fr}.nx-clb>.nx-pside{position:static}}
+.nx-plist{container-type:inline-size}
+@container (max-width:1060px){.nx-prow,.nx-phead{grid-template-columns:24px 64px minmax(0,1fr) 98px minmax(130px,170px)!important}.nx-prow .nx-due,.nx-prow .nx-stp,.nx-prow .nx-ck,.nx-phead .c-due,.nx-phead .c-stp,.nx-phead .c-ck{display:none!important}}
+@container (max-width:560px){.nx-prow{grid-template-columns:26px minmax(0,1fr) auto!important}.nx-prow .nx-ty{display:none}.nx-prow .nx-pg{grid-column:2/-1}.nx-phead{display:none!important}}
+@media(max-width:1100px){.nx-clb{grid-template-columns:1fr}.nx-clb>.nx-pside{position:static;grid-row:auto}.nx-clb>:not(.nx-pside){grid-column:1}}
 
 /* ── 지난 시즌: 빈 화면 + 관리자 안내 ── */
 .nx-season{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:18px;align-items:stretch}

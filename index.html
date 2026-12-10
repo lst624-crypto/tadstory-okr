@@ -4915,6 +4915,13 @@ const RING_CSS = `
 .bm-tile b,.bm-tile span{white-space:nowrap}@media(max-width:640px){.bm-tile{flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px}.bm-tile b{font-size:26px}}
 @media(max-width:640px){.bm-card,.bm-ins{padding:16px}.bm-hd{padding:14px 16px}.bm-div::before,.bm-div::after{width:24px}}
 .bm-tile.done{background:rgb(var(--brand-600)/.12);color:rgb(var(--brand-700))}.bm-tile.doing{background:rgb(var(--ci-600)/.1);color:rgb(var(--ci-600))}.bm-tile.drop{background:rgb(var(--slate-900)/.06);color:rgb(var(--slate-600))}
+.bm-cls{display:grid;gap:8px;min-width:0}.bm-clrow{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center}
+.bm-clrow .cl{font-size:15.5px;font-weight:800;color:rgb(var(--slate-800));word-break:keep-all}.bm-clrow .cl small{display:block;font-size:12.5px;font-weight:600;color:rgb(var(--slate-500))}
+.bm-clrow .bm-tile{padding:8px 12px}.bm-clrow .bm-tile b{font-size:24px}
+@media(max-width:640px){.bm-clrow{grid-template-columns:minmax(0,1fr);gap:6px}}
+.bm-clsec+.bm-clsec{border-top:1px solid rgb(var(--slate-900)/.08);padding-top:8px}
+.bm-clh{display:flex;align-items:baseline;gap:8px;margin:6px 0 0;font-size:18px;font-weight:800;color:rgb(var(--slate-900))}.bm-clh span{font-size:13.5px;font-weight:600;color:rgb(var(--slate-500))}
+.bm-clnone{margin:8px 0;font-size:14.5px;color:rgb(var(--slate-400))}
 .bm-btn{border:0;border-radius:99px;padding:11px 18px;background:rgb(var(--brand-600));color:#fff;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 .bm-dw-bg{position:fixed;inset:0;background:rgba(30,32,28,.32);z-index:80}
 .bm-dw{position:fixed;top:0;right:0;bottom:0;width:min(520px,100vw);background:rgb(var(--surface));z-index:81;box-shadow:-20px 0 50px rgba(0,0,0,.18);padding:24px;display:flex;flex-direction:column;gap:14px;overflow:auto;word-break:keep-all}
@@ -5486,7 +5493,10 @@ function deckSlides(teams, month, dataFor, state) {
       for (let p = 0; p < pages; p++) out.push({ id: `${t.id}:${kind}:${p}`, kind, team: t, page: p, pages });
     };
     out.push({ id: `${t.id}:intro:0`, kind: "intro", team: t, page: 0, pages: 1 });
-    if (isHalfKey(month) && isPipeline(pf.kind) && bmProducts(t, state).length) out.push({ id: `${t.id}:bmpipe:0`, kind: "bmpipe", team: t, page: 0, pages: 1 });
+    if (isHalfKey(month) && isPipeline(pf.kind)) {
+      const cls = bmCls(bmProducts(t, state));
+      cls.forEach(([k], j) => out.push({ id: `${t.id}:bmpipe:${j}`, kind: "bmpipe", team: t, page: j, pages: cls.length, cl: k }));
+    }
     if (!isHalfKey(month) && (L.prevPlans.length || L.prevB.length)) out.push({ id: `${t.id}:prev:0`, kind: "prev", team: t, page: 0, pages: 1 });
     if (L.move.length) add("move", L.move.length);
     add("learn", L.learn.length);
@@ -5718,12 +5728,14 @@ function DeckSlide({ s, ctx }) {
     return split({ title: React.createElement(React.Fragment, null, React.createElement("span", { className: "bm-nw" }, "하반기에"), React.createElement("br"), React.createElement("span", { className: "bm-nw" }, "필요했던 도움")), children: xs.length ? React.createElement("ul", { className: "bm-dk-nd", "data-deck-half": "need" }, xs.map((x) => React.createElement("li", { key: x.uid }, x.text))) : React.createElement(DeckEmpty, { text: "적은 내용이 없어요" }) });
   }
   if (s.kind === "bmpipe") {
-    const ps = bmProducts(t, state);
+    const all = bmProducts(t, state);
+    const ps = all.filter((p) => !s.cl || p.clKey === s.cl);
+    const clName = ps.length ? ps[0].cl : "";
     const cnt = (b) => ps.filter((p) => p.b === b).length;
     return split({
-      title: "제품 파이프라인",
+      title: React.createElement(React.Fragment, null, React.createElement("span", { className: "bm-nw" }, "제품 파이프라인"), clName && React.createElement(React.Fragment, null, React.createElement("br"), React.createElement("span", { className: "bm-nw", style: { color: A } }, clName))),
       aside: React.createElement("div", { className: "bm-dk-nums" }, BM_B.map(([b, l, c]) => React.createElement("div", { key: b }, React.createElement("b", { style: { color: c } }, cnt(b)), React.createElement("span", null, l)))),
-      children: React.createElement("div", { className: "bm-dk-p3", "data-deck-half": "pipe", style: { gridTemplateColumns: BM_B.map(([b]) => cnt(b) > 7 ? "minmax(0,2fr)" : "minmax(0,1fr)").join(" ") } }, BM_B.map(([b, l, c]) => React.createElement("div", { key: b, className: cnt(b) > 7 ? "bm-dk-two" : "" }, React.createElement("h4", { style: { color: c } }, React.createElement("i", { style: { background: c } }), l, React.createElement("span", { className: "n" }, cnt(b))), React.createElement("div", { className: "bm-dk-pl" }, ps.filter((p) => p.b === b).map((p) => React.createElement("div", { key: p.key, className: "bm-dk-pc " + b }, React.createElement("b", null, p.name), React.createElement("small", null, p.st)))))))
+      children: React.createElement("div", { className: "bm-dk-p3", "data-deck-half": "pipe", style: { gridTemplateColumns: BM_B.map(([b]) => cnt(b) > 7 ? "minmax(0,2fr)" : "minmax(0,1fr)").join(" ") } }, BM_B.map(([b, l, c]) => React.createElement("div", { key: b, className: cnt(b) > 7 ? "bm-dk-two" : "" }, React.createElement("h4", { style: { color: c } }, React.createElement("i", { style: { background: c } }), l, React.createElement("span", { className: "n" }, cnt(b))), React.createElement("div", { className: "bm-dk-pl" }, ps.filter((p) => p.b === b).map((p) => React.createElement("div", { key: p.key, className: "bm-dk-pc " + b }, React.createElement("b", null, p.name), React.createElement("small", null, p.type !== p.cl ? p.type + " · " : "", p.st)))))))
     });
   }
   if (s.kind === "learn" || s.kind === "miss") {
@@ -6377,17 +6389,24 @@ function bmProducts(team, state) {
       const stats = cl.categories.map((c) => ({ ...c, ...productCatRate(cl, p, c.name) }));
       const stage = stats.find((x) => x.inTotal && x.total > 0 && x.checked < x.total) || stats.find((x) => x.total > 0 && x.checked < x.total);
       const st = b === "drop" ? "드랍" : b === "done" ? info.due ? `${info.due} 완료` : "모든 단계 완료" : stage ? `${catLabel(stage.name).replace(/^\d+\.\s*/, "")} ${stage.checked}/${stage.total}` : "시작 전";
-      out.push({ key: cl.key + ":" + p.uid, name: info.title || p.name, type: info.type || cl.label, b, st, ck: t.total ? `${t.checked}/${t.total}` : "" });
+      out.push({ key: cl.key + ":" + p.uid, clKey: cl.key, cl: cl.label, name: info.title || p.name, type: info.type || cl.label, b, st, ck: t.total ? `${t.checked}/${t.total}` : "" });
     }
   }
   return out;
 }
+const bmCls = (ps) => {
+  const m = [];
+  for (const p of ps) if (!m.some((x) => x[0] === p.clKey)) m.push([p.clKey, p.cl]);
+  return m;
+};
 const BM_B = [["done", "완료", "rgb(var(--brand-600))"], ["doing", "진행 중", "rgb(var(--ci-600))"], ["drop", "드랍", "rgb(var(--slate-400))"]];
 function BmPipe({ team, state }) {
   const nav = useContext(NavCtx);
   const [open, setOpen] = useState(false);
   const [f, setF] = useState("all");
+  const [c, setC] = useState("all");
   const ps = useMemo(() => bmProducts(team, state), [team, state]);
+  const cls = bmCls(ps);
   useEffect(() => {
     if (!open) return void 0;
     const k = (e) => {
@@ -6397,26 +6416,32 @@ function BmPipe({ team, state }) {
     return () => document.removeEventListener("keydown", k);
   }, [open]);
   if (!ps.length) return null;
-  const cnt = (b) => ps.filter((p) => p.b === b).length;
-  const show = (b) => {
+  const cnt = (b, k) => ps.filter((p) => p.b === b && (!k || k === "all" || p.clKey === k)).length;
+  const inC = (k) => ps.filter((p) => k === "all" || p.clKey === k).length;
+  const show = (b, k) => {
     setF(b);
+    setC(k || "all");
     setOpen(true);
   };
   return React.createElement(React.Fragment, null, React.createElement(
     "section",
     { className: "bm-pipe", "data-bm-pipe": true },
     React.createElement("div", { className: "t" }, React.createElement("i", { "aria-hidden": "true" }, React.createElement(Icon, { name: "ClipboardCheck", size: 22 })), React.createElement("div", null, React.createElement("b", null, "제품개발 체크리스트"), React.createElement("small", null, "하반기 제품 ", ps.length, "개"))),
-    React.createElement("div", { className: "bm-tiles" }, BM_B.map(([b, l]) => React.createElement("button", { key: b, type: "button", className: "bm-tile " + b, onClick: () => show(b), "data-bm-tile": b }, React.createElement("b", null, cnt(b)), React.createElement("span", null, l)))),
+    React.createElement("div", { className: "bm-cls" }, cls.map(([k, l]) => React.createElement("div", { key: k, className: "bm-clrow", "data-bm-cl": k }, React.createElement("span", { className: "cl" }, l, React.createElement("small", null, inC(k), "개")), React.createElement("div", { className: "bm-tiles" }, BM_B.map(([b, bl]) => React.createElement("button", { key: b, type: "button", className: "bm-tile " + b, onClick: () => show(b, k), "data-bm-tile": b }, React.createElement("b", null, cnt(b, k)), React.createElement("span", null, bl))))))),
     React.createElement("button", { type: "button", className: "bm-btn", onClick: () => show("all"), "data-bm-pipe-open": true }, "체크리스트 보기 ›")
   ), open && React.createElement(React.Fragment, null, React.createElement("div", { className: "bm-dw-bg", onClick: () => setOpen(false) }), React.createElement(
     "aside",
     { className: "bm-dw", role: "dialog", "aria-label": "제품개발 체크리스트", "data-bm-drawer": true },
     React.createElement("div", { className: "top" }, React.createElement("div", null, React.createElement("small", null, team.name), React.createElement("h3", null, "제품개발 체크리스트")), React.createElement("button", { type: "button", className: "x", "aria-label": "닫기", onClick: () => setOpen(false) }, "✕")),
-    React.createElement("div", { className: "bm-seg", role: "group" }, [["all", "전체", ps.length], ...BM_B.map(([b, l]) => [b, l === "진행 중" ? "진행" : l, cnt(b)])].map(([k, l, n]) => React.createElement("button", { key: k, type: "button", "aria-pressed": f === k, onClick: () => setF(k) }, l, " ", n))),
-    BM_B.filter(([b]) => f === "all" || f === b).map(([b, l, c]) => {
-      const xs = ps.filter((p) => p.b === b);
-      if (!xs.length) return null;
-      return React.createElement("div", { key: b, className: "bm-grp" }, React.createElement("h4", null, React.createElement("i", { style: { background: c } }), l, " ", React.createElement("span", { className: "nx-mute" }, xs.length)), xs.map((p) => React.createElement("div", { key: p.key, className: "bm-pr " + b }, React.createElement("div", null, React.createElement("b", null, p.name), React.createElement("span", { className: "ty" }, p.type)), React.createElement("span", { className: "ck" }, p.ck), React.createElement("span", { className: "st" }, p.st))));
+    cls.length > 1 && React.createElement("div", { className: "bm-seg bm-seg-cl", role: "group", "aria-label": "체크리스트" }, [["all", "전체", ps.length], ...cls.map(([k, l]) => [k, l, inC(k)])].map(([k, l, n]) => React.createElement("button", { key: k, type: "button", "aria-pressed": c === k, onClick: () => setC(k), "data-bm-clseg": k }, l, " ", n))),
+    React.createElement("div", { className: "bm-seg", role: "group", "aria-label": "상태" }, [["all", "전체", inC(c)], ...BM_B.map(([b, l]) => [b, l === "진행 중" ? "진행" : l, cnt(b, c)])].map(([k, l, n]) => React.createElement("button", { key: k, type: "button", "aria-pressed": f === k, onClick: () => setF(k) }, l, " ", n))),
+    cls.filter(([k]) => c === "all" || c === k).map(([k, l]) => {
+      const gs = BM_B.filter(([b]) => f === "all" || f === b).map(([b, bl, col]) => {
+        const xs = ps.filter((p) => p.clKey === k && p.b === b);
+        if (!xs.length) return null;
+        return React.createElement("div", { key: b, className: "bm-grp" }, React.createElement("h4", null, React.createElement("i", { style: { background: col } }), bl, " ", React.createElement("span", { className: "nx-mute" }, xs.length)), xs.map((p) => React.createElement("div", { key: p.key, className: "bm-pr " + b }, React.createElement("div", null, React.createElement("b", null, p.name), p.type !== p.cl && React.createElement("span", { className: "ty" }, p.type)), React.createElement("span", { className: "ck" }, p.ck), React.createElement("span", { className: "st" }, p.st))));
+      }).filter(Boolean);
+      return React.createElement("section", { key: k, className: "bm-clsec", "data-bm-clsec": k }, cls.length > 1 && React.createElement("h3", { className: "bm-clh" }, l, React.createElement("span", null, inC(k), "개")), gs.length ? gs : React.createElement("p", { className: "bm-clnone" }, "해당하는 제품이 없어요"));
     }),
     React.createElement("div", { className: "ft" }, React.createElement("span", null), nav && React.createElement("button", { type: "button", onClick: () => {
       setOpen(false);

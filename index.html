@@ -4837,6 +4837,27 @@ function boostTeamMove(team, mv, calc, month) {
   return { start, end: isNum(end) ? end : null, delta: hasDelta && isNum(end) ? end - start : null };
 }
 const RING_CSS = `
+.sk-chip{display:inline-flex;align-items:center;gap:.4em;padding:.22em .7em .22em .55em;border-radius:999px;font-weight:800;white-space:nowrap}
+.sk-number{--sk:180 110 20}.sk-photo{--sk:40 140 130}.sk-voice{--sk:205 70 100}.sk-link{--sk:72 98 222}.sk-partner{--sk:86 132 72}.sk-text{--sk:95 100 90}
+.sk-chip{background:rgb(var(--sk) / .13);color:rgb(var(--sk))}
+.sk-g{display:grid;gap:2vh 1.2vw}.sk-g2{grid-template-columns:repeat(2,minmax(0,1fr))}.sk-g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sk-c{background:rgb(var(--surface)/.88);border-radius:20px;padding:2.4vh 1.6vw;display:flex;flex-direction:column;gap:1vh;min-width:0;word-break:keep-all;box-shadow:inset 4px 0 0 rgb(var(--sk))}
+.sk-c .bm-kr .c{font-size:calc(var(--dk-s) * .74)}.sk-c .bm-kr .n{font-size:calc(var(--dk-s) * .78)}
+.sk-num .lb{font-size:calc(var(--dk-s) * .9);font-weight:700;color:rgb(var(--slate-600))}
+.sk-num .v{font-size:calc(var(--dk-h) * 1.15);font-weight:800;line-height:1.05;color:rgb(var(--slate-900));font-variant-numeric:tabular-nums}
+.sk-num .pv{font-size:calc(var(--dk-s) * .78);color:rgb(var(--slate-500))}
+.sk-num .nt,.sk-sm{font-size:calc(var(--dk-s) * .85);line-height:1.55;color:rgb(var(--slate-600));text-wrap:pretty;white-space:pre-wrap}
+.sk-voice .q{font-size:calc(var(--dk-h) * 1.3);line-height:.6;color:rgb(var(--sk));font-weight:800;height:.45em}
+.sk-voice p{margin:0;font-size:var(--dk-s);line-height:1.6;font-weight:600;color:rgb(var(--slate-900));text-wrap:balance;white-space:pre-wrap}
+.sk-voice .src{font-size:calc(var(--dk-s) * .8);color:rgb(var(--slate-500))}
+.sk-link{flex-direction:row;align-items:center;gap:1.2vw}
+.sk-link .tt{display:block;font-size:var(--dk-s);font-weight:800;color:rgb(var(--slate-900));text-decoration:none}.sk-link .tt:hover{text-decoration:underline}
+.sk-link .u{display:block;font-size:calc(var(--dk-s) * .75);color:rgb(var(--slate-500));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sk-link .go{flex:none;display:inline-flex;align-items:center;gap:.3em;padding:.5em 1em;border-radius:999px;background:rgb(var(--sk));color:#fff;font-size:calc(var(--dk-s) * .8);font-weight:800;text-decoration:none}
+.sk-partner b{font-size:var(--dk-s);font-weight:800;color:rgb(var(--slate-900))}
+.sk-text p{margin:0;font-size:var(--dk-s);line-height:1.7;color:rgb(var(--slate-800));white-space:pre-wrap;text-wrap:pretty}
+.sk-photo-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4vw}
+
 .bm{word-break:keep-all}
 .bm-hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:16px 22px;border-radius:22px;background:var(--gl,rgb(var(--surface)));border:1px solid var(--gl-b,rgb(var(--slate-200)));box-shadow:var(--gl-sh,none)}
 .bm-hd h2{margin:0;font-size:26px;font-weight:800;color:rgb(var(--slate-900))}.bm-hd>span{font-size:15px;color:rgb(var(--slate-500))}
@@ -5504,8 +5525,15 @@ function deckSlides(teams, month, dataFor, state) {
     if (isHalfKey(month)) add("need", L.need.length);
     else add("block", L.block.length);
     if (!isHalfKey(month) && isPipeline(pf.kind) && showHas(pf.kind, t, d, state)) out.push({ id: `${t.id}:pipe:0`, kind: "pipe", team: t, page: 0, pages: 1 });
-    if (L.photo.length) add("photo", L.photo.length);
-    if (L.show.length) add("show", L.show.length);
+    for (const ty of SHOW_VIEW_ORDER) {
+      if (ty === "photo") {
+        if (L.photo.length) add("photo", L.photo.length);
+        continue;
+      }
+      const n = L.show.filter((x) => x.type === ty).length;
+      const pages = Math.ceil(n / (SK_PER[ty] || 4));
+      for (let p = 0; p < pages; p++) out.push({ id: `${t.id}:show-${ty}:${p}`, kind: "show", st: ty, team: t, page: p, pages });
+    }
     if (isHalfKey(month)) add("insight", L.insight.length);
     else add("plan", L.plan.length);
   }
@@ -5604,6 +5632,25 @@ function DeckLightbox({ list, i, onI, onClose }) {
 function DeckPhoto({ x, onOpen }) {
   const { src, err } = useMedia(x.media);
   return /* @__PURE__ */ React.createElement("figure", { className: "flex min-w-0 flex-col gap-2", "data-deck-photo": true }, src ? /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => onOpen(x), className: "group relative block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-slate-100 ring-1 ring-slate-200 transition hover:ring-2 hover:ring-indigo-400 focus-visible:ring-4 focus-visible:ring-indigo-500", "aria-label": `${x.title || "사진"} 크게 보기` }, /* @__PURE__ */ React.createElement("img", { src, alt: x.title || "사진", className: "h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]", "data-photo-img": true }), /* @__PURE__ */ React.createElement("span", { className: "dk-m absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1 font-semibold text-white" }, /* @__PURE__ */ React.createElement(Icon, { name: "Maximize2", size: 15 }), "크게")) : /* @__PURE__ */ React.createElement("div", { className: "dk-m flex aspect-[4/3] w-full items-center justify-center rounded-2xl bg-slate-100 text-slate-400" }, err ? "사진을 불러오지 못했어요" : "불러오는 중…"), x.title && /* @__PURE__ */ React.createElement("figcaption", { className: "dk-m font-semibold text-slate-700" }, x.title));
+}
+const SK_PER = { number: 6, voice: 4, link: 5, partner: 6, text: 3, photo: 6 };
+function SkTitle({ ty }) {
+  const T = showTypeOf(ty);
+  return React.createElement(React.Fragment, null, React.createElement("span", { className: "bm-nw" }, hv("결과물과 현장 기록", "하반기 기록")), React.createElement("br"), React.createElement("span", { className: "sk-chip sk-" + ty, style: { fontSize: ".62em", marginTop: ".35em" }, "data-sk-title": ty }, React.createElement(Icon, { name: T.icon, size: 22 }), T.label));
+}
+function SkItem({ x, team, prevD, kind }) {
+  const tag = x.kr ? React.createElement(BmKr, { team, uid: x.kr, full: true }) : null;
+  if (x.type === "number") {
+    const pv = prevNumberOf(prevD, kind, x.label);
+    return React.createElement("div", { className: "sk-c sk-num sk-number", "data-deck-show": "number" }, React.createElement("span", { className: "lb" }, x.label), React.createElement("span", { className: "v" }, x.value || "-"), pv && React.createElement("span", { className: "pv" }, hv("지난달 ", "이전 "), pv), x.note && React.createElement("span", { className: "nt" }, x.note), tag);
+  }
+  if (x.type === "voice") return React.createElement("div", { className: "sk-c sk-voice", "data-deck-show": "voice" }, React.createElement("span", { className: "q", "aria-hidden": "true" }, "“"), React.createElement("p", null, x.text), x.src && React.createElement("span", { className: "src" }, "— ", x.src), tag);
+  if (x.type === "link") {
+    const u = safeUrl(x.url);
+    return React.createElement("div", { className: "sk-c sk-link", "data-deck-show": "link" }, React.createElement("div", { style: { minWidth: 0, flex: 1, display: "flex", flexDirection: "column", gap: "0.6vh" } }, React.createElement("a", { className: "tt", href: u || void 0, target: "_blank", rel: "noopener noreferrer" }, x.title || u), React.createElement("span", { className: "u" }, u.replace(/^https?:\/\//, "")), tag), u && React.createElement("a", { className: "go", href: u, target: "_blank", rel: "noopener noreferrer" }, "열기", React.createElement(Icon, { name: "ArrowRight", size: 16 })));
+  }
+  if (x.type === "partner") return React.createElement("div", { className: "sk-c sk-partner", "data-deck-show": "partner" }, React.createElement("b", null, x.title), x.text && React.createElement("span", { className: "sk-sm" }, x.text), tag);
+  return React.createElement("div", { className: "sk-c sk-text", "data-deck-show": "text" }, React.createElement("p", null, x.text), tag);
 }
 function DeckShowItem({ x, team, prevD, kind, accent }) {
   const tag = x.kr ? /* @__PURE__ */ React.createElement(DeckTag, { team, uid: x.kr }) : null;
@@ -5777,7 +5824,18 @@ function DeckSlide({ s, ctx }) {
       })) : d.noBlocker ? /* @__PURE__ */ React.createElement(DeckEmpty, { text: "이번 달은 따로 필요한 도움이 없어요" }) : /* @__PURE__ */ React.createElement(DeckEmpty, { text: "적은 내용이 없어요" })
     });
   }
+  if (s.kind === "show" && s.st) {
+    const ty = s.st, per = SK_PER[ty] || 4;
+    const all = L.show.filter((x) => x.type === ty);
+    const xs = all.slice(s.page * per, s.page * per + per);
+    const cols = ty === "number" || ty === "partner" ? xs.length > 4 ? "sk-g3" : xs.length > 1 ? "sk-g2" : "" : ty === "voice" && xs.length > 1 ? "sk-g2" : "";
+    return split({ title: React.createElement(SkTitle, { ty }), sub: ty === "link" ? "누르면 새 창에서 열려요" : null, children: React.createElement("div", { className: "sk-g " + cols, "data-deck-sk": ty }, xs.map((x) => React.createElement(SkItem, { key: x.uid, x, team: t, prevD: prev, kind: showKind(pf.kind) }))) });
+  }
   if (s.kind === "photo") {
+    const xs = page("photo");
+    return split({ title: React.createElement(SkTitle, { ty: "photo" }), sub: "사진을 누르면 크게 보여요", children: React.createElement("div", { className: "sk-photo-g", "data-deck-photos": true, "data-deck-sk": "photo" }, xs.map((x) => React.createElement(DeckPhoto, { key: x.uid, x, onOpen: (it) => openPhoto(L.photo, L.photo.indexOf(it)) }))) });
+  }
+  if (s.kind === "photo_old") {
     const xs = page("photo");
     return split({
       title: hv("이번 달 사진", "하반기 사진"),

@@ -4603,7 +4603,7 @@ const BOOST_RULES_HALF = [
 ];
 const BRULES = () => BOOST_HALF ? BOOST_RULES_HALF : BOOST_RULES;
 const BFLOW = () => BOOST_HALF ? ["하반기 움직임", "이야기 나누기", "기록", "인사이트"] : BOOST_FLOW;
-const DSTEP = () => BOOST_HALF ? { ...DECK_STEP, move: "하반기 움직임", photo: "기록", show: "기록", need: "이야기 나누기", insight: "인사이트" } : DECK_STEP;
+const DSTEP = () => BOOST_HALF ? { ...DECK_STEP, move: "하반기 움직임", photo: "기록", show: "기록", need: "이야기 나누기", insight: "인사이트", bmpipe: "제품 파이프라인", learn: "이야기 나누기", miss: "이야기 나누기" } : DECK_STEP;
 const HALF_F = { insight: "insights", need: "needs" };
 const halfOf = (d, f) => d && Array.isArray(d[HALF_F[f]]) ? d[HALF_F[f]].filter((x) => x && typeof x === "object") : [];
 const halfFilled = (d, f) => halfOf(d, f).filter((x) => String(x.text || "").trim()).map((x) => ({ ...x, text: String(x.text).trim() }));
@@ -4836,7 +4836,125 @@ function boostTeamMove(team, mv, calc, month) {
   const hasDelta = ks.length > 0 && ks.every((k) => isNum(mv[k.uid].delta));
   return { start, end: isNum(end) ? end : null, delta: hasDelta && isNum(end) ? end - start : null };
 }
-const RING_CSS = `.boost-root p,.boost-root blockquote,.boost-root li,.boost-root figcaption{text-wrap:pretty}.boost-root h2,.boost-root h3,.boost-root h4{text-wrap:balance}
+const RING_CSS = `
+.bm{word-break:keep-all}
+.bm-hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:16px 22px;border-radius:22px;background:var(--gl,rgb(var(--surface)));border:1px solid var(--gl-b,rgb(var(--slate-200)));box-shadow:var(--gl-sh,none)}
+.bm-hd h2{margin:0;font-size:26px;font-weight:800;color:rgb(var(--slate-900))}.bm-hd>span{font-size:15px;color:rgb(var(--slate-500))}
+.bm-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+@media(max-width:1000px){.bm-2{grid-template-columns:minmax(0,1fr)}}
+.bm-card{padding:20px 22px;border-radius:22px;background:var(--gl,rgb(var(--surface)));border:1px solid var(--gl-b,rgb(var(--slate-200)));box-shadow:var(--gl-sh,none);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);display:flex;flex-direction:column;gap:12px;min-width:0}
+.bm-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bm-h .ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;flex:none}
+.bm-h .ic.g{background:rgb(var(--brand-600));color:#fff}.bm-h .ic.w{background:rgb(var(--amber-100));color:rgb(var(--amber-700))}.bm-h .ic.n{background:rgb(var(--slate-900)/.06);color:rgb(var(--slate-500))}
+.bm-h h3{margin:0;font-size:20px;font-weight:800;color:rgb(var(--slate-900))}
+.bm-h .cnt{font-size:13.5px;font-weight:800;color:rgb(var(--slate-500));background:rgb(var(--slate-900)/.05);border-radius:99px;padding:1px 9px;font-variant-numeric:tabular-nums}
+.bm-h .sub{font-size:14px;color:rgb(var(--slate-500))}
+.bm-howw{position:relative;margin-left:auto}
+.bm-how{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:13.5px;font-weight:700;color:rgb(var(--brand-700));background:rgb(var(--brand-600)/.12);border:0;border-radius:99px;padding:4px 11px;cursor:pointer;white-space:nowrap}
+.bm-how.on{box-shadow:0 0 0 2px rgb(var(--brand-600))}.bm-how.dk{background:rgba(255,255,255,.12);color:#d6e8c9}
+.bm-pop{position:absolute;z-index:40;top:calc(100% + 8px);right:0;width:min(440px,86vw);background:rgb(var(--surface));color:rgb(var(--slate-900));border-radius:16px;padding:16px 18px;box-shadow:0 16px 40px rgba(0,0,0,.18),0 0 0 1px rgb(var(--slate-900)/.06);text-align:left;font-weight:400}
+.bm-pop h5{margin:0 0 8px;font-size:16px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.bm-pop h5 button{border:0;background:none;font-size:18px;color:rgb(var(--slate-400));cursor:pointer;padding:0 4px}
+.bm-pop ol{margin:0 0 12px 18px;padding:0;font-size:14.5px;line-height:1.7;list-style:decimal}
+.bm-pop .tms{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.bm-pop .tms button{border:0;font:inherit;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:rgb(var(--slate-900)/.06);color:rgb(var(--slate-600));cursor:pointer}
+.bm-pop .tms button[aria-pressed=true]{background:#2c2b2b;color:#fff}
+.bm-pop .ex{background:rgb(var(--brand-600)/.08);border-radius:12px;padding:11px 13px;font-size:14px;line-height:1.65;display:grid;gap:4px}
+.bm-pop .ex .hd{font-weight:800;color:rgb(var(--brand-700))}
+.bm-pop .nt{font-size:13px;color:rgb(var(--slate-500));margin-top:8px;line-height:1.55}
+.bm-list{display:flex;flex-direction:column;gap:10px}
+.bm-it{background:rgb(var(--surface));border-radius:16px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.05);display:flex;flex-direction:column;gap:8px;min-width:0}
+.bm-it:focus-within{box-shadow:inset 0 0 0 2px rgb(var(--brand-600))}
+.bm-it-h{display:flex;align-items:center;gap:8px;min-width:0}
+.bm-no{flex:none;width:18px;font-size:13px;font-weight:800;color:rgb(var(--slate-400));font-variant-numeric:tabular-nums}
+.bm-kr{display:flex;align-items:center;gap:8px;min-width:0}
+.bm-kr .c{flex:none;font-size:13px;font-weight:800;padding:2px 8px;border-radius:8px;background:rgb(var(--brand-600)/.14);color:rgb(var(--brand-700));white-space:nowrap}
+.bm-kr .c.in{background:rgb(var(--slate-900)/.06);color:rgb(var(--slate-600))}
+.bm-kr .n{font-size:14px;font-weight:700;color:rgb(var(--slate-600));min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bm-kr.full{align-items:flex-start}.bm-kr.full .n{white-space:normal;overflow:visible;line-height:1.5;padding-top:1px}
+.bm-pick{position:relative;display:flex;align-items:center;gap:6px;min-width:0;flex:1;border-radius:10px;padding:2px 4px;margin:-2px -4px;cursor:pointer}
+.bm-pick:hover{background:rgb(var(--brand-600)/.08)}
+.bm-pick select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.bm-pick .ph{font-size:14px;font-weight:700;color:rgb(var(--brand-700))}.bm-pick .chev{flex:none;font-size:12px;color:rgb(var(--slate-400))}
+.bm-pick:focus-within{outline:2px solid rgb(var(--brand-600));outline-offset:1px}
+.bm-del{flex:none;border:0;background:none;color:rgb(var(--slate-400));border-radius:8px;padding:4px 6px;cursor:pointer;line-height:0}
+.bm-del:hover{background:rgb(var(--rose-50));color:rgb(var(--rose-600))}
+.bm-ta{display:block;width:100%;resize:none;overflow:hidden;border:0;background:transparent;font:inherit;font-size:16px;line-height:1.7;color:rgb(var(--slate-800));padding:0;word-break:keep-all;overflow-wrap:break-word}
+.bm-ta:focus{outline:none}.bm-ta::placeholder{color:rgb(var(--slate-400))}
+.bm-fl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;align-items:baseline}
+.bm-fl .k{font-size:13px;font-weight:800;white-space:nowrap}.bm-fl .k.w{color:rgb(var(--amber-700))}.bm-fl .k.l{color:rgb(var(--brand-700))}
+.bm-add{display:flex;align-items:center;gap:6px;width:100%;border:1.5px dashed rgb(var(--brand-600)/.35);background:none;border-radius:12px;padding:9px 12px;font:inherit;font-size:14.5px;font-weight:700;color:rgb(var(--brand-700));cursor:pointer;text-align:left}
+.bm-add:hover{background:rgb(var(--brand-600)/.06)}.bm-add.dk{border-color:rgba(255,255,255,.25);color:#d6e8c9}
+.bm-div{display:flex;align-items:center;gap:12px;justify-content:center;margin:2px 0;font-size:14px;font-weight:700;color:rgb(var(--slate-500));text-align:center}
+.bm-div::before,.bm-div::after{content:"";height:1px;width:110px;flex:none;background:rgb(var(--slate-900)/.15)}
+.bm-ins{background:#2c2b2b;color:#fff;border-radius:24px;padding:22px 26px;display:flex;flex-direction:column;gap:16px}
+.bm-ins-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bm-ins-h b{font-size:14px;color:#a9cf95}.bm-ins-h span{font-size:13px;color:#bdbab3}
+.bm-ins-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,320px);gap:22px;align-items:start}
+.bm-ins-r+.bm-ins-r{border-top:1px solid rgba(255,255,255,.12);padding-top:16px}
+@media(max-width:900px){.bm-ins-r{grid-template-columns:minmax(0,1fr)}}
+.bm-ins-l{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.bm-ins-t{margin:0;font-size:23px;font-weight:800;line-height:1.42;text-wrap:balance;word-break:keep-all;white-space:pre-wrap}
+.bm-ta.ins{font-size:23px;font-weight:800;line-height:1.42;color:#fff}.bm-ta.ins::placeholder{color:#8f8d87}
+.bm-ins .bm-del{color:#8f8d87}.bm-ins .bm-del:hover{background:rgba(255,255,255,.08);color:#fff}
+.bm-ap{background:rgba(255,255,255,.07);border-radius:14px;padding:12px 14px}.bm-ap>span{display:block;font-size:12.5px;font-weight:800;color:#a9cf95;margin-bottom:4px}
+.bm-ta.ap,.bm-ap p{margin:0;font-size:15px;line-height:1.6;color:#f1f0ec;white-space:pre-wrap;word-break:keep-all}.bm-ta.ap::placeholder{color:#8f8d87}
+.bm-tx{font-size:16px;line-height:1.7;color:rgb(var(--slate-800));white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word;text-wrap:pretty;margin:0}
+.bm-tx.cl3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.bm-more{align-self:flex-start;border:0;background:none;padding:0;font:inherit;font-size:13.5px;font-weight:700;color:rgb(var(--brand-700));cursor:pointer}
+.bm-empty{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:14px 16px;border-radius:14px;border:1.5px dashed rgb(var(--slate-900)/.12);font-size:15px;color:rgb(var(--slate-400))}
+.bm-empty button{border:0;background:none;padding:0;font:inherit;font-weight:700;color:rgb(var(--brand-700));cursor:pointer}
+.bm-ins .bm-empty{border-color:rgba(255,255,255,.18);color:#8f8d87}.bm-ins .bm-empty button{color:#a9cf95}
+.bm-pipe{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;padding:18px 22px;border-radius:22px;background:var(--gl,rgb(var(--surface)));border:1px solid var(--gl-b,rgb(var(--slate-200)));box-shadow:inset 4px 0 0 rgb(var(--brand-600)),var(--gl-sh,0 0 0 transparent)}
+@media(max-width:1100px){.bm-pipe{grid-template-columns:minmax(0,1fr)}}
+.bm-pipe .t{display:flex;align-items:center;gap:14px}
+.bm-pipe .t i{width:46px;height:46px;flex:none;border-radius:14px;background:rgb(var(--brand-600));color:#fff;display:grid;place-items:center;font-style:normal}
+.bm-pipe .t b{display:block;font-size:19px;white-space:nowrap;color:rgb(var(--slate-900))}.bm-pipe .t small{display:block;font-size:13.5px;color:rgb(var(--slate-500));white-space:nowrap}
+.bm-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bm-tile{border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:12px;border:0;font:inherit;text-align:left;cursor:pointer}
+.bm-tile b{font-size:30px;line-height:1;font-variant-numeric:tabular-nums}.bm-tile span{font-size:15px;font-weight:800}
+.bm-tile b,.bm-tile span{white-space:nowrap}@media(max-width:640px){.bm-tile{flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px}.bm-tile b{font-size:26px}}
+@media(max-width:640px){.bm-card,.bm-ins{padding:16px}.bm-hd{padding:14px 16px}.bm-div::before,.bm-div::after{width:24px}}
+.bm-tile.done{background:rgb(var(--brand-600)/.12);color:rgb(var(--brand-700))}.bm-tile.doing{background:rgb(var(--ci-600)/.1);color:rgb(var(--ci-600))}.bm-tile.drop{background:rgb(var(--slate-900)/.06);color:rgb(var(--slate-600))}
+.bm-btn{border:0;border-radius:99px;padding:11px 18px;background:rgb(var(--brand-600));color:#fff;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.bm-dw-bg{position:fixed;inset:0;background:rgba(30,32,28,.32);z-index:80}
+.bm-dw{position:fixed;top:0;right:0;bottom:0;width:min(520px,100vw);background:rgb(var(--surface));z-index:81;box-shadow:-20px 0 50px rgba(0,0,0,.18);padding:24px;display:flex;flex-direction:column;gap:14px;overflow:auto;word-break:keep-all}
+.bm-dw .top{display:flex;align-items:flex-start;gap:10px}.bm-dw .top small{display:block;font-size:13px;font-weight:700;color:rgb(var(--slate-500))}.bm-dw h3{margin:2px 0 0;font-size:22px;color:rgb(var(--slate-900))}
+.bm-dw .x{margin-left:auto;border:0;background:none;font-size:24px;line-height:1;color:rgb(var(--slate-500));cursor:pointer}
+.bm-seg{display:inline-flex;align-self:flex-start;flex-wrap:wrap;gap:2px;padding:3px;border-radius:99px;background:rgb(var(--slate-900)/.06)}
+.bm-seg button{border:0;background:none;border-radius:99px;padding:6px 14px;font:inherit;font-size:14px;font-weight:700;color:rgb(var(--slate-500));cursor:pointer}
+.bm-seg button[aria-pressed=true]{background:rgb(var(--surface));color:rgb(var(--slate-900));box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.bm-grp h4{display:flex;align-items:center;gap:8px;font-size:15.5px;margin:8px 0;color:rgb(var(--slate-800))}.bm-grp h4 i{width:10px;height:10px;border-radius:50%}
+.bm-pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:11px 13px;border-radius:12px;background:rgb(var(--slate-900)/.035);margin-bottom:6px}
+.bm-pr b{font-size:16.5px;color:rgb(var(--slate-900))}.bm-pr .ty{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:99px;background:rgb(var(--slate-900)/.06);color:rgb(var(--slate-600));margin-left:6px;vertical-align:2px;white-space:nowrap}
+.bm-pr .st{grid-column:1/-1;font-size:14px;color:rgb(var(--slate-500))}.bm-pr .ck{font-size:14px;color:rgb(var(--slate-500));font-variant-numeric:tabular-nums;white-space:nowrap}
+.bm-pr.drop{background:none;box-shadow:inset 0 0 0 1px rgb(var(--slate-900)/.1)}.bm-pr.drop b{color:rgb(var(--slate-500))}
+.bm-dw .ft{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:rgb(var(--slate-500))}
+.bm-dw .ft button{border:0;background:none;font:inherit;font-weight:700;color:rgb(var(--brand-700));cursor:pointer}
+.bm-dk-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.2vh 1.4vw}
+.bm-dk-col{display:flex;flex-direction:column;gap:2vh}
+.bm-dk-c{background:rgb(var(--surface)/.85);border-radius:20px;padding:2.6vh 1.8vw;display:flex;flex-direction:column;gap:1.2vh;min-width:0;word-break:keep-all}
+.bm-dk-c.win{box-shadow:inset 4px 0 0 rgb(var(--brand-600))}
+.bm-dk-c .bm-kr .c{font-size:calc(var(--dk-s) * .78)}.bm-dk-c .bm-kr .n{font-size:calc(var(--dk-s) * .82)}
+.bm-dk-tx{margin:0;font-size:var(--dk-s);line-height:1.65;font-weight:600;color:rgb(var(--slate-900));text-wrap:balance;white-space:pre-wrap}
+.bm-dk-fl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1vh 1.4vw;align-items:baseline}
+.bm-dk-fl .k{font-size:calc(var(--dk-s) * .8);font-weight:800;white-space:nowrap}.bm-dk-fl .k.w{color:rgb(var(--amber-700))}.bm-dk-fl .k.l{color:rgb(var(--brand-700))}
+.bm-dk-fl p{margin:0;font-size:var(--dk-s);line-height:1.6;color:rgb(var(--slate-800));text-wrap:balance;white-space:pre-wrap}.bm-dk-fl p.l{font-weight:700;color:rgb(var(--slate-900))}
+.bm-dk-ins{border-radius:22px;padding:3.2vh 2.2vw;word-break:keep-all}.bm-dk-ins.dk{background:#2c2b2b;color:#fff}.bm-dk-ins.lt{background:rgb(var(--surface)/.85)}
+.bm-dk-ins h3{margin:0;font-size:calc(var(--dk-h) * .8);line-height:1.38;font-weight:800;letter-spacing:-.01em;text-wrap:balance;white-space:pre-wrap}
+.bm-dk-ins.lt h3{font-size:calc(var(--dk-h) * .66);color:rgb(var(--slate-900))}
+.bm-dk-ins p{margin:1.6vh 0 0;font-size:calc(var(--dk-s) * .85);font-weight:700}.bm-dk-ins.dk p{color:#a9cf95}.bm-dk-ins.lt p{color:rgb(var(--brand-700))}
+.bm-dk-nd{display:flex;flex-direction:column;gap:1.6vh}.bm-dk-nd li{list-style:none;background:rgb(var(--surface)/.85);border-radius:16px;padding:2vh 1.6vw;font-size:var(--dk-s);line-height:1.6;font-weight:600;color:rgb(var(--slate-900));text-wrap:balance;word-break:keep-all}
+.bm-dk-p3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2vw;align-items:start}
+.bm-dk-p3 h4{display:flex;align-items:center;gap:.5em;margin:0 0 1.2vh;font-size:calc(var(--dk-s) * .85);font-weight:800}.bm-dk-p3 h4 i{width:.6em;height:.6em;border-radius:50%}
+.bm-dk-p3 h4 .n{margin-left:.2em;color:rgb(var(--slate-400));font-variant-numeric:tabular-nums}
+.bm-dk-pl{display:grid;gap:1vh}.bm-dk-two .bm-dk-pl{grid-template-columns:repeat(2,minmax(0,1fr));gap:1vh .8vw}
+.bm-dk-pc{border-radius:14px;padding:1.3vh 1vw;background:rgb(var(--surface)/.85);word-break:keep-all;min-width:0}
+.bm-dk-pc b{display:block;font-size:calc(var(--dk-s) * .86);line-height:1.35;color:rgb(var(--slate-900));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bm-dk-pc small{display:block;margin-top:.3vh;font-size:calc(var(--dk-s) * .7);color:rgb(var(--slate-500));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bm-dk-pc.drop{background:none;box-shadow:inset 0 0 0 1px rgb(var(--slate-900)/.12)}.bm-dk-pc.drop b{color:rgb(var(--slate-500))}
+.bm-dk-nums{display:flex;gap:2vw;margin-top:2vh}.bm-dk-nums b{display:block;font-size:var(--dk-h);line-height:1;font-variant-numeric:tabular-nums}.bm-dk-nums span{display:block;margin-top:.6vh;font-size:calc(var(--dk-s) * .8);color:rgb(var(--slate-500))}
+.bm-nw{white-space:nowrap}
+.boost-root p,.boost-root blockquote,.boost-root li,.boost-root figcaption{text-wrap:pretty}.boost-root h2,.boost-root h3,.boost-root h4{text-wrap:balance}
 @keyframes boostRing{from{stroke-dashoffset:var(--len)}}
 .boost-ring-now{animation:boostRing .9s cubic-bezier(.2,.7,.2,1) .15s both}`;
 function TeamRing({ tm, accent, size = 104, stroke, label = "목표 달성", big, bare }) {
@@ -5344,18 +5462,18 @@ function deckLists(t, d, prev) {
   return {
     move: boostKRs(t).map(({ k }) => k),
     learn: notesFilled(d, "learn").map((x) => ({ ...x, text: String(x.text).trim() })).concat(String(d.wins || "").trim() ? [{ uid: "wins", text: String(d.wins).trim(), label: "축하할 일" }] : []),
-    miss: notesFilled(d, "miss").map((x) => ({ ...x, text: String(x.text).trim() })),
+    miss: (BOOST_HALF ? bmMissFilled(d) : notesFilled(d, "miss")).map((x) => ({ ...x, text: String(x.text || "").trim() })),
     block: d.blockers || [],
     photo: items.filter((x) => x.type === "photo"),
     show: items.filter((x) => x.type !== "photo").sort((a, b) => order(a) - order(b)),
     plan: plansFilled(d),
     need: halfFilled(d, "need"),
-    insight: halfFilled(d, "insight"),
+    insight: bmInsFilled(d).map((x) => ({ ...x, text: String(x.text || "").trim() })),
     prevPlans: plansFilled(prev),
     prevB: prev.blockers || []
   };
 }
-const DECK_PER = { move: 4, learn: 4, miss: 4, block: 3, photo: 6, show: 5, plan: 4, need: 4, insight: 4 };
+const DECK_PER = { move: 4, learn: 4, miss: 3, block: 3, photo: 6, show: 5, plan: 4, need: 4, insight: 2, bmpipe: 1 };
 function deckSlides(teams, month, dataFor, state) {
   const prevKey = shiftMonth(month, -1);
   const out = [{ id: "all", kind: "all", team: null, page: 0, pages: 1 }];
@@ -5368,13 +5486,14 @@ function deckSlides(teams, month, dataFor, state) {
       for (let p = 0; p < pages; p++) out.push({ id: `${t.id}:${kind}:${p}`, kind, team: t, page: p, pages });
     };
     out.push({ id: `${t.id}:intro:0`, kind: "intro", team: t, page: 0, pages: 1 });
+    if (isHalfKey(month) && isPipeline(pf.kind) && bmProducts(t, state).length) out.push({ id: `${t.id}:bmpipe:0`, kind: "bmpipe", team: t, page: 0, pages: 1 });
     if (!isHalfKey(month) && (L.prevPlans.length || L.prevB.length)) out.push({ id: `${t.id}:prev:0`, kind: "prev", team: t, page: 0, pages: 1 });
     if (L.move.length) add("move", L.move.length);
     add("learn", L.learn.length);
     add("miss", L.miss.length);
     if (isHalfKey(month)) add("need", L.need.length);
     else add("block", L.block.length);
-    if (isPipeline(pf.kind) && showHas(pf.kind, t, d, state)) out.push({ id: `${t.id}:pipe:0`, kind: "pipe", team: t, page: 0, pages: 1 });
+    if (!isHalfKey(month) && isPipeline(pf.kind) && showHas(pf.kind, t, d, state)) out.push({ id: `${t.id}:pipe:0`, kind: "pipe", team: t, page: 0, pages: 1 });
     if (L.photo.length) add("photo", L.photo.length);
     if (L.show.length) add("show", L.show.length);
     if (isHalfKey(month)) add("insight", L.insight.length);
@@ -5516,7 +5635,7 @@ function DeckSlide({ s, ctx }) {
       const pf2 = profileOf(t2);
       const tm = boostTeamMove(t2, moves[t2.id] || {}, calc, month);
       return /* @__PURE__ */ React.createElement("button", { key: t2.id, type: "button", onClick: () => jump(`${t2.id}:intro:0`), className: "relative flex items-center gap-[1vw] overflow-hidden rounded-2xl bg-surface p-[1.3vw] text-left ring-1 ring-slate-200 transition hover:ring-2 hover:ring-indigo-400", "data-deck-team": t2.id }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "absolute inset-x-0 top-0 h-1.5", style: { background: pf2.accent } }), /* @__PURE__ */ React.createElement(TeamRing, { tm, accent: pf2.accent, size: ring }), /* @__PURE__ */ React.createElement("span", { className: "flex min-w-0 flex-col gap-1" }, /* @__PURE__ */ React.createElement("span", { className: "dk-s truncate font-bold text-slate-900" }, t2.name), /* @__PURE__ */ React.createElement(DeckDelta, { delta: tm.delta, cls: "dk-m" })));
-    })), /* @__PURE__ */ React.createElement("p", { className: "dk-m text-slate-500" }, hv("진척률은 평가가 아니라 이야기의 출발점이에요. 팀끼리 견주지 않고 각 팀의 지난달과 이번 달만 봐요.", "진척률은 평가가 아니라 이야기의 출발점이에요. 팀끼리 견주지 않고 각 팀의 하반기만 봐요.")));
+    })), /* @__PURE__ */ React.createElement("p", { className: "dk-m text-slate-500" }, hv("진척률은 평가가 아니라 이야기의 출발점이에요. 팀끼리 견주지 않고 각 팀의 지난달과 이번 달만 봐요.", null)));
   }
   const t = s.team, pf = profileOf(t), A = pf.accent;
   const d = dataFor(month, t.id), prev = dataFor(prevKey, t.id);
@@ -5535,9 +5654,9 @@ function DeckSlide({ s, ctx }) {
     const objs = (t.objectives || []).filter((o) => !nxIsDrop(o)).map((o) => o.name);
     const ring = Math.round(Math.min(vp.h * 0.46, vp.w * 0.3));
     const steps = [...new Set(ctx.slides.filter((x) => x.team && x.team.id === t.id && x.kind !== "intro").map((x) => DSTEP()[x.kind]))];
-    return /* @__PURE__ */ React.createElement("div", { className: "grid h-full items-center gap-[4vw] md:grid-cols-[auto_minmax(0,1fr)]", "data-deck-kind": "intro" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-center" }, /* @__PURE__ */ React.createElement(TeamRing, { tm, accent: A, size: ring, big: true })), /* @__PURE__ */ React.createElement("div", { className: "flex min-w-0 flex-col gap-[2.2vh]" }, /* @__PURE__ */ React.createElement("div", { className: "dk-s flex items-center gap-2 font-bold", style: { color: A } }, /* @__PURE__ */ React.createElement("span", { className: "h-3 w-3 rounded-full", style: { background: A } }), monthLabel(month), hv(" 부스팅", " OKR 발표")), /* @__PURE__ */ React.createElement("h1", { className: "dk-t font-bold text-slate-900" }, t.name), objs.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "dk-b flex max-w-[30em] flex-col gap-[1.6vh] font-semibold text-slate-700", "data-deck-obj": true }, objs.map((o, n) => /* @__PURE__ */ React.createElement("div", { key: n, className: "flex items-start gap-[0.6em]" }, objs.length > 1 && /* @__PURE__ */ React.createElement("span", { className: "dk-m mt-[0.35em] shrink-0 rounded-lg bg-slate-200/80 px-2.5 py-0.5 font-bold text-slate-600" }, "O", n + 1), /* @__PURE__ */ React.createElement("p", { className: "min-w-0 flex-1" }, /* @__PURE__ */ React.createElement(ObjText, { text: o }))))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-x-6 gap-y-3" }, isNum(tm.delta) && /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-baseline gap-3 rounded-full bg-slate-100 px-5 py-2" }, /* @__PURE__ */ React.createElement("span", { className: "dk-s font-semibold text-slate-500" }, hv("이번 달", "하반기")), /* @__PURE__ */ React.createElement(DeckDelta, { delta: tm.delta })), /* @__PURE__ */ React.createElement("span", { className: "dk-m inline-flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-500" }, /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "h-3 w-5 rounded-sm", style: { background: A, opacity: 0.32 } }), hv("지난달까지", "시즌 시작 때")), /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "h-3 w-5 rounded-sm", style: { background: A } }), hv("이번 달 더한 만큼", "하반기에 더한 만큼")))), /* @__PURE__ */ React.createElement("p", { className: "dk-m text-slate-500" }, "목표 달성률 · 시즌 목표를 모두 이루면 100%, 도전 목표라 시즌 끝 70% 안팎이면 잘 해낸 거예요"), /* @__PURE__ */ React.createElement("ol", { className: "mt-[1vh] flex flex-wrap items-center gap-2", "aria-label": "오늘 순서" }, steps.map((x, n) => /* @__PURE__ */ React.createElement("li", { key: x, className: "dk-m inline-flex items-center gap-2 rounded-full bg-surface px-4 py-1.5 font-semibold text-slate-700 ring-1 ring-slate-200" }, /* @__PURE__ */ React.createElement("span", { className: "flex h-6 w-6 items-center justify-center rounded-full text-[13px] font-bold text-white", style: { background: A } }, n + 1), x)))));
+    return /* @__PURE__ */ React.createElement("div", { className: "grid h-full items-center gap-[4vw] md:grid-cols-[auto_minmax(0,1fr)]", "data-deck-kind": "intro" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-center" }, /* @__PURE__ */ React.createElement(TeamRing, { tm, accent: A, size: ring, big: true })), /* @__PURE__ */ React.createElement("div", { className: "flex min-w-0 flex-col gap-[2.2vh]" }, /* @__PURE__ */ React.createElement("div", { className: "dk-s flex items-center gap-2 font-bold", style: { color: A } }, /* @__PURE__ */ React.createElement("span", { className: "h-3 w-3 rounded-full", style: { background: A } }), monthLabel(month), hv(" 부스팅", " OKR 발표")), /* @__PURE__ */ React.createElement("h1", { className: "dk-t font-bold text-slate-900" }, t.name), objs.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "dk-b flex max-w-[30em] flex-col gap-[1.6vh] font-semibold text-slate-700", "data-deck-obj": true }, objs.map((o, n) => /* @__PURE__ */ React.createElement("div", { key: n, className: "flex items-start gap-[0.6em]" }, objs.length > 1 && /* @__PURE__ */ React.createElement("span", { className: "dk-m mt-[0.35em] shrink-0 rounded-lg bg-slate-200/80 px-2.5 py-0.5 font-bold text-slate-600" }, "O", n + 1), /* @__PURE__ */ React.createElement("p", { className: "min-w-0 flex-1" }, /* @__PURE__ */ React.createElement(ObjText, { text: o }))))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-x-6 gap-y-3" }, isNum(tm.delta) && /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-baseline gap-3 rounded-full bg-slate-100 px-5 py-2" }, /* @__PURE__ */ React.createElement("span", { className: "dk-s font-semibold text-slate-500" }, hv("이번 달", "하반기")), /* @__PURE__ */ React.createElement(DeckDelta, { delta: tm.delta })), !BOOST_HALF && /* @__PURE__ */ React.createElement("span", { className: "dk-m inline-flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-500" }, /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "h-3 w-5 rounded-sm", style: { background: A, opacity: 0.32 } }), hv("지난달까지", "시즌 시작 때")), /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "h-3 w-5 rounded-sm", style: { background: A } }), hv("이번 달 더한 만큼", "하반기에 더한 만큼")))), !BOOST_HALF && /* @__PURE__ */ React.createElement("p", { className: "dk-m text-slate-500" }, "목표 달성률 · 시즌 목표를 모두 이루면 100%, 도전 목표라 시즌 끝 70% 안팎이면 잘 해낸 거예요"), /* @__PURE__ */ React.createElement("ol", { className: "mt-[1vh] flex flex-wrap items-center gap-2", "aria-label": "오늘 순서" }, steps.map((x, n) => /* @__PURE__ */ React.createElement("li", { key: x, className: "dk-m inline-flex items-center gap-2 rounded-full bg-surface px-4 py-1.5 font-semibold text-slate-700 ring-1 ring-slate-200" }, /* @__PURE__ */ React.createElement("span", { className: "flex h-6 w-6 items-center justify-center rounded-full text-[13px] font-bold text-white", style: { background: A } }, n + 1), x)))));
   }
-  const split = (p) => /* @__PURE__ */ React.createElement(DeckSplit, { team: t, step: DSTEP()[s.kind], page: s.page, pages: s.pages, kind: s.kind, accent: A, ...p });
+  const split = (p) => /* @__PURE__ */ React.createElement(DeckSplit, { team: t, step: DSTEP()[s.kind], page: s.page, pages: s.pages, kind: s.kind, accent: A, ...p, ...BOOST_HALF ? { sub: null, count: null, num: null } : {} });
   if (s.kind === "prev") {
     const setPrevPlan = (uid) => (fn) => setPrev((x) => editPlans(x, (arr) => {
       const y = arr.find((z) => z.uid === uid);
@@ -5580,6 +5699,31 @@ function DeckSlide({ s, ctx }) {
           }))
         );
       }))
+    });
+  }
+  if (BOOST_HALF && s.kind === "learn") {
+    const xs = page("learn");
+    return split({ title: React.createElement(React.Fragment, null, React.createElement("span", { className: "bm-nw" }, "하반기에 잘 된 것과"), React.createElement("br"), React.createElement("span", { className: "bm-nw" }, "그 이유")), children: xs.length ? React.createElement("div", { className: xs.length > 1 ? "bm-dk-g2" : "bm-dk-col" }, xs.map((x) => React.createElement("div", { key: x.uid, className: "bm-dk-c win", "data-deck-note": true }, x.kr && React.createElement(BmKr, { team: t, uid: x.kr, full: true }), React.createElement("p", { className: "bm-dk-tx" }, x.text)))) : React.createElement(DeckEmpty, { text: "적은 내용이 없어요" }) });
+  }
+  if (BOOST_HALF && s.kind === "miss") {
+    const xs = page("miss");
+    return split({ title: React.createElement(React.Fragment, null, React.createElement("span", { className: "bm-nw" }, "기대와 달랐던 것에서"), React.createElement("br"), React.createElement("span", { className: "bm-nw" }, "배운 것")), children: xs.length ? React.createElement("div", { className: "bm-dk-col" }, xs.map((x) => React.createElement("div", { key: x.uid, className: "bm-dk-c", "data-deck-note": true }, x.kr && React.createElement(BmKr, { team: t, uid: x.kr, full: true }), React.createElement("div", { className: "bm-dk-fl" }, String(x.text || "").trim() && React.createElement(React.Fragment, null, React.createElement("span", { className: "k w" }, "달랐던 점"), React.createElement("p", null, x.text)), String(x.lesson || "").trim() && React.createElement(React.Fragment, null, React.createElement("span", { className: "k l" }, "배운 점"), React.createElement("p", { className: "l" }, x.lesson)))))) : React.createElement(DeckEmpty, { text: "적은 내용이 없어요" }) });
+  }
+  if (BOOST_HALF && s.kind === "insight") {
+    const xs = page("insight");
+    return split({ title: React.createElement(React.Fragment, null, React.createElement("span", { className: "bm-nw" }, "하반기를 통해"), React.createElement("br"), React.createElement("span", { className: "bm-nw" }, "얻은 인사이트")), children: xs.length ? React.createElement("div", { className: "bm-dk-col" }, xs.map((x, i) => React.createElement("div", { key: x.uid, className: "bm-dk-ins " + (i ? "lt" : "dk"), "data-deck-half": "insight" }, React.createElement("h3", null, x.text), String(x.apply || "").trim() && React.createElement("p", null, "업무에 → ", x.apply)))) : React.createElement(DeckEmpty, { text: "적은 내용이 없어요" }) });
+  }
+  if (BOOST_HALF && s.kind === "need") {
+    const xs = page("need");
+    return split({ title: React.createElement(React.Fragment, null, React.createElement("span", { className: "bm-nw" }, "하반기에"), React.createElement("br"), React.createElement("span", { className: "bm-nw" }, "필요했던 도움")), children: xs.length ? React.createElement("ul", { className: "bm-dk-nd", "data-deck-half": "need" }, xs.map((x) => React.createElement("li", { key: x.uid }, x.text))) : React.createElement(DeckEmpty, { text: "적은 내용이 없어요" }) });
+  }
+  if (s.kind === "bmpipe") {
+    const ps = bmProducts(t, state);
+    const cnt = (b) => ps.filter((p) => p.b === b).length;
+    return split({
+      title: "제품 파이프라인",
+      aside: React.createElement("div", { className: "bm-dk-nums" }, BM_B.map(([b, l, c]) => React.createElement("div", { key: b }, React.createElement("b", { style: { color: c } }, cnt(b)), React.createElement("span", null, l)))),
+      children: React.createElement("div", { className: "bm-dk-p3", "data-deck-half": "pipe", style: { gridTemplateColumns: BM_B.map(([b]) => cnt(b) > 7 ? "minmax(0,2fr)" : "minmax(0,1fr)").join(" ") } }, BM_B.map(([b, l, c]) => React.createElement("div", { key: b, className: cnt(b) > 7 ? "bm-dk-two" : "" }, React.createElement("h4", { style: { color: c } }, React.createElement("i", { style: { background: c } }), l, React.createElement("span", { className: "n" }, cnt(b))), React.createElement("div", { className: "bm-dk-pl" }, ps.filter((p) => p.b === b).map((p) => React.createElement("div", { key: p.key, className: "bm-dk-pc " + b }, React.createElement("b", null, p.name), React.createElement("small", null, p.st)))))))
     });
   }
   if (s.kind === "learn" || s.kind === "miss") {
@@ -5808,7 +5952,7 @@ function BoostingPage({ state, calc, update, say, me, present, onPresent }) {
     ));
   }
   return /* @__PURE__ */ React.createElement("div", { className: cx("boost-root flex flex-col", present ? "gap-4" : "gap-5") }, /* @__PURE__ */ React.createElement("style", { dangerouslySetInnerHTML: { __html: BOOST_CSS + RING_CSS } }), present ? /* @__PURE__ */ React.createElement("div", { className: "sticky top-0 z-30 -mx-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-200 bg-page/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-7 lg:px-7", "data-present-bar": true }, /* @__PURE__ */ React.createElement("span", { className: "text-[16px] font-bold text-slate-500" }, monthLabel(key), hv(" 부스팅", " OKR 발표")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement("button", { type: "button", "aria-label": "이전", disabled: tab === "all", onClick: () => go(idx <= 0 ? "all" : teams[idx - 1].id), className: "rounded-lg p-2 text-slate-600 hover:bg-slate-100 disabled:opacity-30" }, /* @__PURE__ */ React.createElement(Icon, { name: "ChevronLeft", size: 20 })), /* @__PURE__ */ React.createElement("select", { value: tab, onChange: (e) => go(e.target.value), "aria-label": "발표 팀", className: "h-9 rounded-lg border-0 bg-surface pl-3 pr-8 text-[17px] font-bold text-slate-900 ring-1 ring-inset ring-slate-300 focus:outline-none" }, /* @__PURE__ */ React.createElement("option", { value: "all" }, "한눈에 보기"), teams.map((t, i) => /* @__PURE__ */ React.createElement("option", { key: t.id, value: t.id }, i + 1, "/", teams.length, " · ", t.name))), /* @__PURE__ */ React.createElement("button", { type: "button", "aria-label": "다음", disabled: idx === teams.length - 1, onClick: () => go(idx < 0 ? teams[0].id : teams[idx + 1].id), className: "rounded-lg p-2 text-slate-600 hover:bg-slate-100 disabled:opacity-30" }, /* @__PURE__ */ React.createElement(Icon, { name: "ChevronRight", size: 20 }))), team && /* @__PURE__ */ React.createElement(BoostTimer, { resetKey: team.id }), /* @__PURE__ */ React.createElement("span", { className: "ml-auto" }, /* @__PURE__ */ React.createElement(Btn, { size: "sm", icon: "Minimize2", onClick: () => onPresent(false) }, "끝내기"))) : /* @__PURE__ */ React.createElement(BoostHeader, { month: key, setMonth: setKey, onPresent: () => onPresent(true), onCopy: copyQ }), !present && /* @__PURE__ */ React.createElement(Tabs, { tabs, value: team ? tab : "all", onChange: go }), !team && /* @__PURE__ */ React.createElement(BoostOverview, { teams, dataOf, dataFor, month: key, prevKey, onOpen: go, setFor, moves, calc, period: state.period }), team && modeOf(team) === "view" && /* @__PURE__ */ React.createElement(
-    BoostTeamView,
+    BOOST_HALF ? BmView : BoostTeamView,
     {
       key: "v" + team.id + key,
       state,
@@ -5826,7 +5970,7 @@ function BoostingPage({ state, calc, update, say, me, present, onPresent }) {
       setPrev: (fn) => setFor(prevKey, team.id, fn),
       onEdit: present || boostRo(team) ? null : () => setMode("edit")
     }
-  ), team && modeOf(team) === "edit" && /* @__PURE__ */ React.createElement(BoostTeamEdit, { key: "e" + team.id + key, state, calc, team, d: dataOf(team.id), month: key, kb, teams, me, modeSw, prevD: dataFor(prevKey, team.id), set: (fn) => setFor(key, team.id, fn) }), team && !present && /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-3 border-t border-slate-200 pt-4" }, /* @__PURE__ */ React.createElement(Btn, { icon: "ChevronLeft", disabled: idx <= 0, onClick: () => go(teams[idx - 1].id) }, idx > 0 ? teams[idx - 1].name : "이전 팀"), /* @__PURE__ */ React.createElement(Btn, { disabled: idx >= teams.length - 1, onClick: () => go(teams[idx + 1].id) }, idx < teams.length - 1 ? teams[idx + 1].name : "다음 팀", " ", /* @__PURE__ */ React.createElement(Icon, { name: "ChevronRight", size: 16 }))));
+  ), team && modeOf(team) === "edit" && /* @__PURE__ */ React.createElement(BOOST_HALF ? BmEdit : BoostTeamEdit, { key: "e" + team.id + key, state, calc, team, d: dataOf(team.id), month: key, kb, teams, me, modeSw, prevD: dataFor(prevKey, team.id), set: (fn) => setFor(key, team.id, fn) }), team && !present && /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-3 border-t border-slate-200 pt-4" }, /* @__PURE__ */ React.createElement(Btn, { icon: "ChevronLeft", disabled: idx <= 0, onClick: () => go(teams[idx - 1].id) }, idx > 0 ? teams[idx - 1].name : "이전 팀"), /* @__PURE__ */ React.createElement(Btn, { disabled: idx >= teams.length - 1, onClick: () => go(teams[idx + 1].id) }, idx < teams.length - 1 ? teams[idx + 1].name : "다음 팀", " ", /* @__PURE__ */ React.createElement(Icon, { name: "ChevronRight", size: 16 }))));
 }
 const BOOST_FLOW = ["지난달 돌아보기", "이번 달 움직임", "이야기 나누기", "결과물", "다음 달 계획"];
 function BoostHeader({ month, setMonth, onPresent, onCopy }) {
@@ -5835,7 +5979,7 @@ function BoostHeader({ month, setMonth, onPresent, onCopy }) {
     setOpen(!open);
     kbLS.set("tadstory-okr:boost-guide2", !open);
   };
-  return /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-3", "data-boost-guide": true }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-x-4 gap-y-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-x-4 gap-y-2" }, /* @__PURE__ */ React.createElement("h2", { className: "text-[28.5px] font-bold leading-tight text-slate-900" }, hv("부스팅 미팅", "OKR 발표")), /* @__PURE__ */ React.createElement(MonthSwitch, { value: month, onChange: setMonth })), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement(Btn, { icon: "Copy", onClick: onCopy }, "질문 복사"), /* @__PURE__ */ React.createElement(Btn, { kind: "primary", icon: "Maximize2", onClick: onPresent }, "발표 모드"))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[15.5px] text-slate-600" }, /* @__PURE__ */ React.createElement("span", { className: "font-semibold text-slate-700" }, "팀마다 10분"), /* @__PURE__ */ React.createElement("ol", { className: "hidden flex-wrap items-center gap-x-1.5 gap-y-1 sm:flex", "aria-label": "미팅 순서" }, BFLOW().map((f, n) => /* @__PURE__ */ React.createElement("li", { key: f, className: "inline-flex items-center gap-1.5 whitespace-nowrap" }, n > 0 && /* @__PURE__ */ React.createElement(Icon, { name: "ChevronRight", size: 14, className: "text-slate-300" }), f))), /* @__PURE__ */ React.createElement("span", { className: "hidden text-slate-400 md:inline" }, "· 미리 준비할 건 질문 3개뿐, 메모는 선택이에요"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: toggle, "aria-expanded": open, className: "inline-flex items-center gap-0.5 font-semibold text-indigo-700 hover:underline" }, "진행 방법", /* @__PURE__ */ React.createElement(Icon, { name: "ChevronDown", size: 15, className: cx("transition-transform", open && "rotate-180") }))), open && /* @__PURE__ */ React.createElement("ul", { className: "grid gap-x-6 gap-y-2 rounded-xl bg-surface px-5 py-4 ring-1 ring-slate-200 md:grid-cols-2" }, BRULES().map((r, i) => /* @__PURE__ */ React.createElement("li", { key: i, className: "flex gap-2 text-[15.5px] leading-relaxed text-slate-700" }, /* @__PURE__ */ React.createElement("span", { className: "mt-1 text-indigo-600" }, /* @__PURE__ */ React.createElement(Icon, { name: "Check", size: 15 })), r))));
+  return /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-3", "data-boost-guide": true }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-x-4 gap-y-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-x-4 gap-y-2" }, /* @__PURE__ */ React.createElement("h2", { className: "text-[28.5px] font-bold leading-tight text-slate-900" }, hv("부스팅 미팅", "OKR 발표")), /* @__PURE__ */ React.createElement(MonthSwitch, { value: month, onChange: setMonth })), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement(Btn, { icon: "Copy", onClick: onCopy }, "질문 복사"), /* @__PURE__ */ React.createElement(Btn, { kind: "primary", icon: "Maximize2", onClick: onPresent }, "발표 모드"))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[15.5px] text-slate-600" }, /* @__PURE__ */ React.createElement("span", { className: "font-semibold text-slate-700" }, "팀마다 10분"), /* @__PURE__ */ React.createElement("ol", { className: "hidden flex-wrap items-center gap-x-1.5 gap-y-1 sm:flex", "aria-label": "미팅 순서" }, BFLOW().map((f, n) => /* @__PURE__ */ React.createElement("li", { key: f, className: "inline-flex items-center gap-1.5 whitespace-nowrap" }, n > 0 && /* @__PURE__ */ React.createElement(Icon, { name: "ChevronRight", size: 14, className: "text-slate-300" }), f))), !BOOST_HALF && /* @__PURE__ */ React.createElement("span", { className: "hidden text-slate-400 md:inline" }, "· 미리 준비할 건 질문 3개뿐, 메모는 선택이에요"), !BOOST_HALF && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: toggle, "aria-expanded": open, className: "inline-flex items-center gap-0.5 font-semibold text-indigo-700 hover:underline" }, "진행 방법", /* @__PURE__ */ React.createElement(Icon, { name: "ChevronDown", size: 15, className: cx("transition-transform", open && "rotate-180") }))), open && !BOOST_HALF && /* @__PURE__ */ React.createElement("ul", { className: "grid gap-x-6 gap-y-2 rounded-xl bg-surface px-5 py-4 ring-1 ring-slate-200 md:grid-cols-2" }, BRULES().map((r, i) => /* @__PURE__ */ React.createElement("li", { key: i, className: "flex gap-2 text-[15.5px] leading-relaxed text-slate-700" }, /* @__PURE__ */ React.createElement("span", { className: "mt-1 text-indigo-600" }, /* @__PURE__ */ React.createElement(Icon, { name: "Check", size: 15 })), r))));
 }
 function BoostOverview({ teams, dataOf, dataFor, month, prevKey, onOpen, setFor, moves, calc, period }) {
   const toLabel = boostTo(teams);
@@ -6106,6 +6250,235 @@ function HalfView({ f, d, onEdit }) {
 function HalfList({ f, teams, dataOf, onOpen }) {
   const rows = teams.flatMap((t) => halfFilled(dataOf(t.id), f).map((x) => ({ t, x })));
   return React.createElement("section", { className: "rounded-2xl bg-surface p-5 ring-1 ring-slate-200", "data-half-overview": f }, React.createElement("h3", { className: "mb-3 text-[19px] font-bold text-slate-900" }, f === "need" ? "하반기에 필요했던 도움" : "하반기를 통해 얻은 인사이트"), rows.length ? React.createElement("ul", { className: "flex flex-col gap-3" }, rows.map(({ t, x }) => React.createElement("li", { key: t.id + x.uid, className: "flex flex-col gap-1" }, React.createElement("button", { type: "button", onClick: () => onOpen(t.id), className: "self-start text-[14.5px] font-bold text-slate-700 hover:underline" }, t.name), React.createElement("p", { className: "whitespace-pre-wrap text-[16.5px] leading-relaxed text-slate-900" }, x.text)))) : React.createElement("p", { className: "text-[15.5px] text-slate-400" }, "팀 화면의 메모하기에서 적으면 여기에 모여요"));
+}
+const BM_TEX = {
+  "CP": { win: ["KR.2", "관계 강화를 위한 파트너 맞춤형 관리 5회 진행", "파트너별 성향 카드로 맞춤 연락을 하니 재협업 제안이 4건 먼저 들어왔어요."], miss: ["KR.3", "파트너와 사회공헌 활동 4회 진행", "기부 일정이 파트너 행사와 겹쳐 진행하지 못했어요.", "사회공헌은 행사 일정과 함께 분기 초에 먼저 잡아야 해요."], ins: ["파트너는 제품보다 ‘함께 만든 이야기’에 반응한다", "협업 제안서 첫 장에 공동 기획 아이디어를 먼저 넣어요"], need: "파트너 미팅 때 제품 샘플을 빠르게 받을 수 있는 창구" },
+  "CX": { win: ["IN.1.1.1", "채널톡 매크로 설정으로 단순 문의 응대 효율화", "자주 오는 문의 20개를 매크로로 만들어 단순 문의 응답 시간이 절반으로 줄었어요."], miss: ["KR.2", "고객 인터뷰를 통해 고객의 숨은 니즈를 발견하고, 실제 개선·신제품 기획으로 연결한다.", "고객 인터뷰를 온라인 설문으로 대신했더니 깊은 이야기가 나오지 않았어요.", "핵심 고객 5명은 직접 통화해야 진짜 불편이 들려요."], ins: ["고객은 불편보다 ‘설명이 없을 때’ 더 실망한다", "배송이 늦어지면 문의가 오기 전에 먼저 안내 문자를 보내요"], need: "VOC를 제품개발팀과 매주 나눌 정해진 자리" },
+  "브랜딩": { win: ["IN.1.1.1", "패키지 리뉴얼 디자인 컨셉 및 레이아웃 설정", "컨셉과 레이아웃을 먼저 정해 두니 16개 패키지를 같은 톤으로 빠르게 만들 수 있었어요."], miss: ["KR.3", "고객 스토리 매거진 콘텐츠 10개 발행", "매거진 일정이 신제품 출시와 겹쳐 두 달 밀렸어요.", "콘텐츠 일정은 출시 일정표를 보고 거꾸로 짜야 해요."], ins: ["브랜드는 큰 캠페인보다 작은 접점의 반복으로 기억된다", "새 콘텐츠는 톤·색·문구 3줄 체크로 먼저 확인해요"], need: "상세페이지 촬영 일정을 제품개발팀과 미리 맞출 창구" },
+  "운영관리": { win: ["IN.1.3", "필요 기구 도입 및 테스트 (다스세팅/중량선별기/자동테이핑기)", "다스 세팅 뒤 출고 오류가 월 12건에서 3건으로 줄었어요."], miss: ["IN.2.4", "생산 금속검출기 & 중량선별기 도입 후 생산 라인 점검", "장비 계약 검토가 길어져 설치가 한 달 밀렸어요.", "장비 도입은 계약 검토 기간까지 일정에 넣어야 해요."], ins: ["현장 실수는 사람보다 구조를 바꿀 때 줄어든다", "같은 실수가 두 번 나오면 바로 작업 순서를 고쳐요"], need: "프로모션 일정을 2주 전에 받을 수 있는 공유 방식" },
+  "제품개발": { win: ["KR.2", "인플루언서 신제품 4품목 출시", "미니족은 인플루언서 시식 의견을 먼저 받아 출시 첫 주 재구매율이 높았어요."], miss: ["KR.1", "엉파 신제품 12개 출시 (신제품, 확장, 리뉴얼 등)", "양념 막창은 원가 기준을 3단계에서야 확인해 멈췄어요.", "원가 기준은 1단계에서 먼저 확인해야 시간을 아낄 수 있어요."], ins: ["출시 속도보다 ‘먼저 먹어 본 사람의 말’이 성패를 가른다", "모든 신제품 일정에 출시 전 시식 1회를 넣어요"], need: "원가 기준표를 시즌 초에 공유받기" }
+};
+const BM_TEAMS = [["CP", "CP팀"], ["CX", "CX팀"], ["브랜딩", "브랜딩팀"], ["운영관리", "운영관리팀"], ["제품개발", "제품개발팀"]];
+const BM_HOW = {
+  win: { t: "잘 된 것 쓰는 법", s: ["잘 된 KR·IN 하나를 골라요.", "무엇이 잘 됐고 왜 잘 됐는지 한두 문장으로 적어요.", "여러 개 적어도 돼요."] },
+  miss: { t: "배운 것 쓰는 법", s: ["기대와 달랐던 KR·IN 하나를 골라요.", "달랐던 점: 무엇이 예상과 달랐는지 한두 문장.", "배운 점: 그 일을 통해 알게 된 것 한두 문장."], nt: "하반기 전체에 해당하는 이야기는 ‘인사이트’에 적어요." },
+  ins: { t: "인사이트 쓰는 법", s: ["잘 된 것과 배운 것을 합쳐, 하반기 전체에서 보인 것을 한 줄로 적어요.", "업무에 어떻게 녹일지 한 줄 적어요.", "팀마다 최대 2개예요."] },
+  need: { t: "필요했던 도움 쓰는 법", s: ["하반기 동안 전반적으로 필요했던 도움을 한 줄씩 적어요.", "누구에게, 어떤 도움이었는지 적으면 좋아요."] },
+  rec: { t: "하반기 기록 쓰는 법", s: ["하반기 OKR을 하며 남기고 싶은 사진·링크·글을 올려요.", "발표 때 함께 보여 줄 수 있어요."] }
+};
+const bmTeamKey = (t) => (BM_TEAMS.find(([k]) => okrTeamKey(t && t.name) === okrTeamKey(k)) || BM_TEAMS[0])[0];
+function BmKr({ team, uid, full }) {
+  const f = uid && boostTargets(team).find((x) => x.uid === uid);
+  if (!f) return null;
+  return React.createElement("span", { className: cx("bm-kr", full && "full"), title: f.name, "data-bm-kr": f.code }, React.createElement("span", { className: cx("c", f.level === "IN" && "in") }, f.code), React.createElement("span", { className: "n" }, f.name));
+}
+function BmKrPick({ team, value, onChange, label }) {
+  const ok = boostTargets(team).some((x) => x.uid === value);
+  return React.createElement("label", { className: "bm-pick" }, ok ? React.createElement(BmKr, { team, uid: value }) : React.createElement("span", { className: "ph" }, "KR·IN 고르기"), React.createElement("span", { className: "chev", "aria-hidden": "true" }, "▾"), React.createElement(
+    "select",
+    { value: ok ? value : "", onChange: (e) => onChange(e.target.value), "aria-label": label || "어떤 KR·IN 이야기인가요" },
+    React.createElement("option", { value: "" }, "KR·IN 고르기"),
+    boostKRs(team).map(({ k }) => React.createElement("optgroup", { key: k.uid, label: `${k.code} ${k.name}` }, React.createElement("option", { value: k.uid }, `${k.code} ${k.name}`), (k.ins || []).filter((i) => i.code && !nxIsDrop(i)).map((i) => React.createElement("option", { key: i.uid, value: i.uid }, `${i.code} ${i.name}`))))
+  ));
+}
+function BmArea({ value, onChange, placeholder, label, cls }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = el.scrollHeight + "px";
+  }, [value]);
+  return React.createElement("textarea", { ref, rows: 1, value: value || "", onChange: (e) => onChange(e.target.value), placeholder, "aria-label": label, className: cx("bm-ta", cls) });
+}
+function BmClamp({ text }) {
+  const [o, setO] = useState(false);
+  const t = String(text || "").trim();
+  const long = t.length > 120 || (t.match(/\n/g) || []).length > 2;
+  return React.createElement(React.Fragment, null, React.createElement("p", { className: cx("bm-tx", long && !o && "cl3") }, t), long && React.createElement("button", { type: "button", className: "bm-more", onClick: () => setO(!o) }, o ? "접기 ▴" : "더 보기 ▾"));
+}
+function BmDel({ onClick, label }) {
+  return React.createElement("button", { type: "button", className: "bm-del", onClick, "aria-label": label, title: "지우기" }, React.createElement(Icon, { name: "Trash2", size: 16 }));
+}
+function BmHow({ part, team, dark }) {
+  const [open, setOpen] = useState(false);
+  const [tk, setTk] = useState(() => bmTeamKey(team));
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return void 0;
+    const h = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    };
+    const k = (e) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", h);
+    document.addEventListener("keydown", k);
+    return () => {
+      document.removeEventListener("mousedown", h);
+      document.removeEventListener("keydown", k);
+    };
+  }, [open]);
+  const H = BM_HOW[part];
+  const ex = BM_TEX[tk] && BM_TEX[tk][part];
+  const exBody = !ex ? null : part === "win" ? [React.createElement("span", { key: "k", className: "bm-kr full" }, React.createElement("span", { className: cx("c", /^IN/.test(ex[0]) && "in") }, ex[0]), React.createElement("span", { className: "n" }, ex[1])), React.createElement("span", { key: "t" }, ex[2])] : part === "miss" ? [React.createElement("span", { key: "k", className: "bm-kr full" }, React.createElement("span", { className: cx("c", /^IN/.test(ex[0]) && "in") }, ex[0]), React.createElement("span", { className: "n" }, ex[1])), React.createElement("span", { key: "d" }, React.createElement("b", null, "달랐던 점 "), ex[2]), React.createElement("span", { key: "l" }, React.createElement("b", null, "배운 점 "), ex[3])] : part === "ins" ? [React.createElement("b", { key: "t" }, ex[0]), React.createElement("span", { key: "a" }, React.createElement("b", null, "업무에 "), ex[1])] : [React.createElement("span", { key: "t" }, ex)];
+  return React.createElement("span", { className: "bm-howw", ref }, React.createElement("button", { type: "button", className: cx("bm-how", dark && "dk", open && "on"), "aria-expanded": open, onClick: () => setOpen(!open), "data-bm-how": part }, "ⓘ 쓰는 법"), open && React.createElement(
+    "div",
+    { className: "bm-pop", role: "dialog", "aria-label": H.t, "data-bm-pop": part },
+    React.createElement("h5", null, H.t, React.createElement("button", { type: "button", "aria-label": "닫기", onClick: () => setOpen(false) }, "✕")),
+    React.createElement("ol", null, H.s.map((x, i) => React.createElement("li", { key: i }, x))),
+    ex && React.createElement("div", { className: "tms", role: "group", "aria-label": "팀별 예시" }, BM_TEAMS.map(([k, l]) => React.createElement("button", { key: k, type: "button", "aria-pressed": tk === k, onClick: () => setTk(k) }, l))),
+    ex && React.createElement("div", { className: "ex kw" }, React.createElement("span", { className: "hd" }, (BM_TEAMS.find(([k]) => k === tk) || ["", ""])[1], " 예시"), exBody),
+    H.nt && React.createElement("div", { className: "nt" }, H.nt)
+  ));
+}
+function BmHead({ part, team, ic, icc, title, sub, n, how = true }) {
+  return React.createElement("div", { className: "bm-h" }, React.createElement("span", { className: cx("ic", icc), "aria-hidden": "true" }, ic), React.createElement("h3", null, title), n > 0 && React.createElement("span", { className: "cnt" }, n), sub && React.createElement("span", { className: "sub" }, sub), how && React.createElement(BmHow, { part, team }));
+}
+function BmEmpty({ onEdit, text }) {
+  return React.createElement("div", { className: "bm-empty" }, text || "아직 적은 내용이 없어요", onEdit && React.createElement("button", { type: "button", onClick: onEdit }, "메모하기에서 적기 ›"));
+}
+const bmRows = (arr) => arr.length ? arr : [{ uid: "" }];
+const bmMk = (p) => ({ uid: newUid(p), kr: "", text: "" });
+const bmNote = (set, f, n, k, v) => set((x) => editNotes(x, f, (arr) => {
+  if (!arr[n]) arr[n] = bmMk("nt");
+  arr[n][k] = v;
+}));
+const bmNoteAdd = (set, f) => set((x) => editNotes(x, f, (arr) => {
+  if (!arr.length) arr.push(bmMk("nt"));
+  arr.push(bmMk("nt"));
+}));
+const bmNoteDel = (set, f, n) => set((x) => editNotes(x, f, (arr) => {
+  const [g] = arr.splice(n, 1);
+  if (g && x.star === g.uid) x.star = "";
+}));
+const bmHalf = (set, f, fn) => set((x) => {
+  const L = HALF_F[f];
+  if (!Array.isArray(x[L])) x[L] = [];
+  fn(x[L]);
+});
+const bmHalfSet = (set, f, n, k, v) => bmHalf(set, f, (arr) => {
+  if (!arr[n]) arr[n] = { uid: newUid(f === "need" ? "nd" : "ig"), text: "" };
+  arr[n][k] = v;
+});
+const bmMissFilled = (d) => notesOf(d, "miss").filter((x) => String(x.text || "").trim() || String(x.lesson || "").trim());
+const bmInsFilled = (d) => halfOf(d, "insight").filter((x) => String(x.text || "").trim() || String(x.apply || "").trim());
+function bmProducts(team, state) {
+  const insSet = new Set(teamInList(team).map((x) => x.i.uid));
+  const keys = new Set((state.links || []).filter((l) => insSet.has(l.inUid)).map((l) => l.checklist));
+  const out = [];
+  for (const cl of state.checklists || []) {
+    if (!keys.has(cl.key)) continue;
+    for (const p of cl.products || []) {
+      if (p.removed && !p.dropped) continue;
+      const t = productTotal(cl, p);
+      const b = prodBucket(p, t);
+      const info = parseProductName(p.name);
+      const stats = cl.categories.map((c) => ({ ...c, ...productCatRate(cl, p, c.name) }));
+      const stage = stats.find((x) => x.inTotal && x.total > 0 && x.checked < x.total) || stats.find((x) => x.total > 0 && x.checked < x.total);
+      const st = b === "drop" ? "드랍" : b === "done" ? info.due ? `${info.due} 완료` : "모든 단계 완료" : stage ? `${catLabel(stage.name).replace(/^\d+\.\s*/, "")} ${stage.checked}/${stage.total}` : "시작 전";
+      out.push({ key: cl.key + ":" + p.uid, name: info.title || p.name, type: info.type || cl.label, b, st, ck: t.total ? `${t.checked}/${t.total}` : "" });
+    }
+  }
+  return out;
+}
+const BM_B = [["done", "완료", "rgb(var(--brand-600))"], ["doing", "진행 중", "rgb(var(--ci-600))"], ["drop", "드랍", "rgb(var(--slate-400))"]];
+function BmPipe({ team, state }) {
+  const nav = useContext(NavCtx);
+  const [open, setOpen] = useState(false);
+  const [f, setF] = useState("all");
+  const ps = useMemo(() => bmProducts(team, state), [team, state]);
+  useEffect(() => {
+    if (!open) return void 0;
+    const k = (e) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", k);
+    return () => document.removeEventListener("keydown", k);
+  }, [open]);
+  if (!ps.length) return null;
+  const cnt = (b) => ps.filter((p) => p.b === b).length;
+  const show = (b) => {
+    setF(b);
+    setOpen(true);
+  };
+  return React.createElement(React.Fragment, null, React.createElement(
+    "section",
+    { className: "bm-pipe", "data-bm-pipe": true },
+    React.createElement("div", { className: "t" }, React.createElement("i", { "aria-hidden": "true" }, React.createElement(Icon, { name: "ClipboardCheck", size: 22 })), React.createElement("div", null, React.createElement("b", null, "제품개발 체크리스트"), React.createElement("small", null, "하반기 제품 ", ps.length, "개"))),
+    React.createElement("div", { className: "bm-tiles" }, BM_B.map(([b, l]) => React.createElement("button", { key: b, type: "button", className: "bm-tile " + b, onClick: () => show(b), "data-bm-tile": b }, React.createElement("b", null, cnt(b)), React.createElement("span", null, l)))),
+    React.createElement("button", { type: "button", className: "bm-btn", onClick: () => show("all"), "data-bm-pipe-open": true }, "체크리스트 보기 ›")
+  ), open && React.createElement(React.Fragment, null, React.createElement("div", { className: "bm-dw-bg", onClick: () => setOpen(false) }), React.createElement(
+    "aside",
+    { className: "bm-dw", role: "dialog", "aria-label": "제품개발 체크리스트", "data-bm-drawer": true },
+    React.createElement("div", { className: "top" }, React.createElement("div", null, React.createElement("small", null, team.name), React.createElement("h3", null, "제품개발 체크리스트")), React.createElement("button", { type: "button", className: "x", "aria-label": "닫기", onClick: () => setOpen(false) }, "✕")),
+    React.createElement("div", { className: "bm-seg", role: "group" }, [["all", "전체", ps.length], ...BM_B.map(([b, l]) => [b, l === "진행 중" ? "진행" : l, cnt(b)])].map(([k, l, n]) => React.createElement("button", { key: k, type: "button", "aria-pressed": f === k, onClick: () => setF(k) }, l, " ", n))),
+    BM_B.filter(([b]) => f === "all" || f === b).map(([b, l, c]) => {
+      const xs = ps.filter((p) => p.b === b);
+      if (!xs.length) return null;
+      return React.createElement("div", { key: b, className: "bm-grp" }, React.createElement("h4", null, React.createElement("i", { style: { background: c } }), l, " ", React.createElement("span", { className: "nx-mute" }, xs.length)), xs.map((p) => React.createElement("div", { key: p.key, className: "bm-pr " + b }, React.createElement("div", null, React.createElement("b", null, p.name), React.createElement("span", { className: "ty" }, p.type)), React.createElement("span", { className: "ck" }, p.ck), React.createElement("span", { className: "st" }, p.st))));
+    }),
+    React.createElement("div", { className: "ft" }, React.createElement("span", null), nav && React.createElement("button", { type: "button", onClick: () => {
+      setOpen(false);
+      nav.go({ page: "checklist" });
+    } }, "체크리스트 열기 ›"))
+  )));
+}
+function BmBody({ team, d, set, edit, onEdit, state, calc, month, prevD, me }) {
+  const pf = profileOf(team);
+  const learns = edit ? notesOf(d, "learn") : notesFilled(d, "learn");
+  const misses = edit ? notesOf(d, "miss") : bmMissFilled(d);
+  const ins = edit ? halfOf(d, "insight") : bmInsFilled(d);
+  const needs = edit ? halfOf(d, "need") : halfFilled(d, "need");
+  const nWin = notesFilled(d, "learn").length, nMiss = bmMissFilled(d).length, nNeed = halfFilled(d, "need").length;
+  const wins = String(d.wins || "").trim();
+  const winCard = React.createElement(
+    "section",
+    { className: "bm-card", "data-bm-part": "win" },
+    React.createElement(BmHead, { part: "win", team, ic: "↑", icc: "g", title: "잘 된 것", sub: "성공에서 · KR·IN 하나씩", n: nWin }),
+    edit ? React.createElement("div", { className: "bm-list" }, bmRows(learns).map((x, n) => React.createElement("div", { key: n, className: "bm-it", "data-bm-row": n }, React.createElement("div", { className: "bm-it-h" }, React.createElement("span", { className: "bm-no" }, n + 1), React.createElement(BmKrPick, { team, value: x.kr, onChange: (v) => bmNote(set, "learn", n, "kr", v), label: "잘 된 것 — 어떤 KR·IN 이야기인가요" }), learns.length > 0 && x.uid && React.createElement(BmDel, { label: "잘 된 것 지우기", onClick: () => bmNoteDel(set, "learn", n) })), React.createElement(BmArea, { value: x.text, onChange: (v) => bmNote(set, "learn", n, "text", v), placeholder: "무엇이 잘 됐고, 왜 잘 됐는지 적어요", label: "잘 된 것" })))) : learns.length || wins ? React.createElement("div", { className: "bm-list" }, learns.map((x, n) => React.createElement("div", { key: x.uid || n, className: "bm-it", "data-bm-row": n }, React.createElement("div", { className: "bm-it-h" }, React.createElement("span", { className: "bm-no" }, n + 1), React.createElement(BmKr, { team, uid: x.kr })), React.createElement(BmClamp, { text: x.text }))), wins && React.createElement("div", { className: "bm-it" }, React.createElement(BmClamp, { text: wins }))) : React.createElement(BmEmpty, { onEdit }),
+    edit && React.createElement("button", { type: "button", className: "bm-add", onClick: () => bmNoteAdd(set, "learn"), "data-bm-add": "win" }, "＋ 잘 된 것 더 적기")
+  );
+  const missCard = React.createElement(
+    "section",
+    { className: "bm-card", "data-bm-part": "miss" },
+    React.createElement(BmHead, { part: "miss", team, ic: "↺", icc: "w", title: "배운 것", sub: "실패에서 · KR·IN 하나씩", n: nMiss }),
+    edit ? React.createElement("div", { className: "bm-list" }, bmRows(misses).map((x, n) => React.createElement("div", { key: n, className: "bm-it", "data-bm-row": n }, React.createElement("div", { className: "bm-it-h" }, React.createElement("span", { className: "bm-no" }, n + 1), React.createElement(BmKrPick, { team, value: x.kr, onChange: (v) => bmNote(set, "miss", n, "kr", v), label: "배운 것 — 어떤 KR·IN 이야기인가요" }), misses.length > 0 && x.uid && React.createElement(BmDel, { label: "배운 것 지우기", onClick: () => bmNoteDel(set, "miss", n) })), React.createElement("div", { className: "bm-fl" }, React.createElement("span", { className: "k w" }, "달랐던 점"), React.createElement(BmArea, { value: x.text, onChange: (v) => bmNote(set, "miss", n, "text", v), placeholder: "무엇이 예상과 달랐나요?", label: "달랐던 점" }), React.createElement("span", { className: "k l" }, "배운 점"), React.createElement(BmArea, { value: x.lesson, onChange: (v) => bmNote(set, "miss", n, "lesson", v), placeholder: "그 일을 통해 무엇을 알게 됐나요?", label: "배운 점" }))))) : misses.length ? React.createElement("div", { className: "bm-list" }, misses.map((x, n) => React.createElement("div", { key: x.uid || n, className: "bm-it", "data-bm-row": n }, React.createElement("div", { className: "bm-it-h" }, React.createElement("span", { className: "bm-no" }, n + 1), React.createElement(BmKr, { team, uid: x.kr })), React.createElement("div", { className: "bm-fl" }, String(x.text || "").trim() && React.createElement(React.Fragment, null, React.createElement("span", { className: "k w" }, "달랐던 점"), React.createElement("p", { className: "bm-tx" }, String(x.text).trim())), String(x.lesson || "").trim() && React.createElement(React.Fragment, null, React.createElement("span", { className: "k l" }, "배운 점"), React.createElement("p", { className: "bm-tx" }, String(x.lesson).trim())))))) : React.createElement(BmEmpty, { onEdit }),
+    edit && React.createElement("button", { type: "button", className: "bm-add", onClick: () => bmNoteAdd(set, "miss"), "data-bm-add": "miss" }, "＋ 배운 것 더 적기")
+  );
+  const insRows = edit ? bmRows(ins).slice(0, 2) : ins.slice(0, 2);
+  const insBlock = React.createElement(
+    "section",
+    { className: "bm-ins", "data-bm-part": "ins" },
+    React.createElement("div", { className: "bm-ins-h" }, React.createElement("b", null, "인사이트 · 하반기를 관통하는 한 줄"), React.createElement("span", null, "팀 전체 · 최대 2개"), React.createElement(BmHow, { part: "ins", team, dark: true })),
+    insRows.length ? insRows.map((x, n) => React.createElement("div", { key: edit ? n : x.uid || n, className: "bm-ins-r", "data-bm-row": n }, React.createElement("div", { className: "bm-ins-l" }, edit ? React.createElement(BmArea, { value: x.text, onChange: (v) => bmHalfSet(set, "insight", n, "text", v), placeholder: "하반기 전체에서 보인 것을 한 줄로 적어요", label: "인사이트", cls: "ins" }) : React.createElement("p", { className: "bm-ins-t" }, String(x.text || "").trim()), edit && ins.length > 0 && x.uid && React.createElement(BmDel, { label: "인사이트 지우기", onClick: () => bmHalf(set, "insight", (arr) => arr.splice(n, 1)) })), (edit || String(x.apply || "").trim()) && React.createElement("div", { className: "bm-ap" }, React.createElement("span", null, "업무에 이렇게 녹여요"), edit ? React.createElement(BmArea, { value: x.apply, onChange: (v) => bmHalfSet(set, "insight", n, "apply", v), placeholder: "업무에 어떻게 녹일지 적어요", label: "업무에 이렇게 녹여요", cls: "ap" }) : React.createElement("p", null, String(x.apply).trim())))) : React.createElement(BmEmpty, { onEdit }),
+    edit && ins.length > 0 && ins.length < 2 && React.createElement("button", { type: "button", className: "bm-add dk", onClick: () => bmHalf(set, "insight", (arr) => arr.push({ uid: newUid("ig"), text: "", apply: "" })), "data-bm-add": "ins" }, "＋ 인사이트 하나 더")
+  );
+  const needCard = React.createElement(
+    "section",
+    { className: "bm-card", "data-bm-part": "need" },
+    React.createElement(BmHead, { part: "need", team, ic: "?", icc: "n", title: "필요했던 도움", sub: "하반기 전반", n: nNeed }),
+    edit ? React.createElement("div", { className: "bm-list" }, bmRows(needs).map((x, n) => React.createElement("div", { key: n, className: "bm-it", "data-bm-row": n }, React.createElement("div", { className: "bm-it-h", style: { alignItems: "flex-start" } }, React.createElement(BmArea, { value: x.text, onChange: (v) => bmHalfSet(set, "need", n, "text", v), placeholder: "하반기 동안 어떤 도움이 필요했나요?", label: "필요했던 도움" }), needs.length > 0 && x.uid && React.createElement(BmDel, { label: "필요했던 도움 지우기", onClick: () => bmHalf(set, "need", (arr) => arr.splice(n, 1)) }))))) : needs.length ? React.createElement("div", { className: "bm-list" }, needs.map((x, n) => React.createElement("div", { key: x.uid || n, className: "bm-it" }, React.createElement("p", { className: "bm-tx" }, x.text)))) : React.createElement(BmEmpty, { onEdit }),
+    edit && React.createElement("button", { type: "button", className: "bm-add", onClick: () => bmHalf(set, "need", (arr) => {
+      if (!arr.length) arr.push({ uid: newUid("nd"), text: "" });
+      arr.push({ uid: newUid("nd"), text: "" });
+    }), "data-bm-add": "need" }, "＋ 필요했던 도움 더 적기")
+  );
+  const rk = showKind(pf.kind);
+  const recCard = React.createElement(
+    "section",
+    { className: "bm-card", "data-bm-part": "rec" },
+    React.createElement(BmHead, { part: "rec", team, ic: "▣", icc: "n", title: "하반기 기록", sub: "사진·링크·글", n: showItemsOf(d, rk).length }),
+    edit ? React.createElement(BoostShowEdit, { kind: rk, team, d, prevD, set, state, calc, month, accent: pf.accent, me }) : showItemsOf(d, rk).length ? React.createElement(BoostShowView, { kind: rk, team, d, prevD, state, calc, month, accent: pf.accent }) : React.createElement(BmEmpty, { onEdit })
+  );
+  return React.createElement(React.Fragment, null, isPipeline(pf.kind) && React.createElement(BmPipe, { team, state }), React.createElement("div", { className: "bm-2" }, winCard, missCard), React.createElement("p", { className: "bm-div" }, "잘 된 것과 배운 것을 합쳐 하반기 전체에서 보이는 것은?"), insBlock, React.createElement("div", { className: "bm-2" }, needCard, recCard));
+}
+function BmEdit({ state, calc, team, d, prevD, month, teams, me, set, modeSw }) {
+  return React.createElement("div", { className: "bm flex flex-col gap-4", "data-boost-page": team.id, "data-boost-edit": true, "data-bm": "edit" }, React.createElement("header", { className: "bm-hd" }, React.createElement("h2", null, team.name), React.createElement("span", null, monthLabel(month), " · 적는 즉시 저장돼요"), React.createElement("span", { style: { marginLeft: "auto" } }), modeSw), React.createElement(BmBody, { team, d, set, edit: true, state, calc, month, prevD, me }));
+}
+function BmView({ state, calc, team, d, prev, month, onEdit, present, modeSw, mv }) {
+  const tm = boostTeamMove(team, mv || {}, calc, month);
+  return React.createElement("div", { className: "bm flex flex-col gap-4", "data-boost-page": team.id, "data-boost-view": true, "data-bm": "view" }, React.createElement(TeamHero, { team, tm, period: state.period, present, modeSw }), React.createElement(BmBody, { team, d, edit: false, onEdit, state, calc, month, prevD: prev }));
 }
 function BoostTeamEdit({ state, calc, team, d, prevD, month, kb, teams, me, set, modeSw }) {
   const pf = profileOf(team);

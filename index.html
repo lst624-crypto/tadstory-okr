@@ -5225,8 +5225,7 @@ async function mediaGet(id) {
 function mediaDel(id) {
   mediaCache.delete(id);
   const db = mediaDb();
-  if (db) db.doc(`media/${id}`).delete().catch(() => {
-  });
+  void db;
   try {
     localStorage.removeItem(MEDIA_LS + id);
   } catch (e) {
@@ -9733,7 +9732,8 @@ class SnapStore {
       period: state.period || null,
       bytes: body.length,
       weeks: Array.isArray(state.teams) ? state.teams.reduce((a, t) => a + (t.weeks || []).length, 0) : 0,
-      cards: state.kanban && Array.isArray(state.kanban.cards) ? state.kanban.cards.length : 0
+      cards: state.kanban && Array.isArray(state.kanban.cards) ? state.kanban.cards.length : 0,
+      wl: state._wl ? wlCount(state._wl) : null
     };
     const db = this.db();
     if (!db) {
@@ -9792,6 +9792,64 @@ const fmtWhen = (iso) => {
     return iso || "";
   }
 };
+/* ==== 체크포인트: 업무 분장까지 함께 ==== */
+const WL_COLS = ["sheets", "proxy", "admin"];
+const WL_ID_KEYS = ["name", "team", "email", "dirApplied"];
+async function wlCapture(db) {
+  if (!db) return null;
+  const out = {};
+  for (const c of WL_COLS) {
+    const snap = await db.collection("rr_" + c).get();
+    out[c] = {};
+    for (const d of snap.docs) if (d.exists) out[c][d.id] = d.data();
+  }
+  return out;
+}
+const wlCount = (wl) => {
+  const all = [...Object.values(wl && wl.sheets || {}), ...Object.values(wl && wl.proxy || {})];
+  return { people: all.filter((x) => x && (x.name || (x.items || []).length)).length, items: all.reduce((a, x) => a + (Array.isArray(x && x.items) ? x.items.filter((i) => i && String(i.task || "").trim()).length : 0), 0) };
+};
+async function wlRestore(db, wl) {
+  const r = { set: 0, cleared: 0, removed: 0, failed: 0 };
+  if (!db || !wl) return r;
+  for (const c of WL_COLS) {
+    const want = wl[c] || {};
+    const cur = await db.collection("rr_" + c).get();
+    const now = {};
+    for (const d of cur.docs) if (d.exists) now[d.id] = d.data() || {};
+    for (const [id, d] of Object.entries(want)) {
+      const body = JSON.parse(JSON.stringify(d || {}));
+      if (c === "sheets" && now[id]) WL_ID_KEYS.forEach((k) => {
+        if (now[id][k] !== void 0) body[k] = now[id][k];
+      });
+      try {
+        await db.doc(`rr_${c}/${id}`).set(body);
+        r.set++;
+      } catch (e) {
+        r.failed++;
+      }
+    }
+    for (const [id, v] of Object.entries(now)) {
+      if (id in want) continue;
+      try {
+        if (c === "sheets") {
+          const keep = {};
+          WL_ID_KEYS.forEach((k) => {
+            if (v[k] !== void 0) keep[k] = v[k];
+          });
+          await db.doc(`rr_sheets/${id}`).set({ ...keep, role: v.role || "", items: [], submitted: false, updatedAt: (/* @__PURE__ */ new Date()).toISOString() });
+          r.cleared++;
+        } else if (c === "proxy") {
+          await db.doc(`rr_proxy/${id}`).delete();
+          r.removed++;
+        }
+      } catch (e) {
+        r.failed++;
+      }
+    }
+  }
+  return r;
+}
 function CheckpointDialog({ open, onClose, store, state, onRestore, onSeed, say, who }) {
   const [rows, setRows] = useState(null);
   const [name, setName] = useState("");
@@ -9819,7 +9877,13 @@ function CheckpointDialog({ open, onClose, store, state, onRestore, onSeed, say,
     setBusy("save");
     setErr("");
     try {
-      await store.save({ kind: "checkpoint", name, state, by: who });
+      let wl = null;
+      try {
+        wl = await wlCapture(store.db());
+      } catch (e) {
+        throw new Error("업무 분장을 읽지 못해 저장하지 않았어요. 잠시 후 다시 시도해 주세요.");
+      }
+      await store.save({ kind: "checkpoint", name, state: wl ? { ...state, _wl: wl } : state, by: who });
       say("체크포인트를 저장했습니다.");
       await refresh();
     } catch (e) {
@@ -9833,14 +9897,25 @@ function CheckpointDialog({ open, onClose, store, state, onRestore, onSeed, say,
     try {
       const st = await store.load(r.id);
       if (!st || !isValidState(st)) throw new Error("저장된 내용을 읽지 못했습니다.");
-      onRestore(st, `‘${r.name}’ 체크포인트로 되돌렸습니다.`);
+      const wl = st._wl || null;
+      delete st._wl;
+      const db = store.db();
+      let curWl = null;
+      try {
+        curWl = await wlCapture(db);
+      } catch (e) {
+        throw new Error("지금 업무 분장을 읽지 못해 되돌리지 않았어요. 잠시 후 다시 시도해 주세요.");
+      }
+      await store.save({ kind: "checkpoint", name: "자동 저장 · 되돌리기 직전", state: curWl ? { ...state, _wl: curWl } : state, by: who });
+      const res = wl && db ? await wlRestore(db, wl) : null;
+      onRestore(st, `‘${r.name}’ 체크포인트로 되돌렸습니다.` + (wl ? db ? " 업무 분장도 함께 되돌렸어요." : "" : " 이 체크포인트에는 업무 분장이 없어 업무 분장은 그대로예요.") + (res && res.failed ? ` (업무 분장 ${res.failed}건은 저장하지 못했어요)` : ""));
       onClose();
     } catch (e) {
       setErr(e.message || "되돌리지 못했습니다.");
     }
     setBusy("");
   };
-  return /* @__PURE__ */ React.createElement(Modal, { open, onClose, title: "체크포인트", width: "max-w-3xl", footer: /* @__PURE__ */ React.createElement(Btn, { kind: "primary", onClick: onClose }, "닫기") }, /* @__PURE__ */ React.createElement("p", { className: "mb-3 leading-relaxed text-slate-600" }, "지금 데이터를 이름 붙여 저장해 두면 언제든 그 시점으로 되돌릴 수 있어요. 되돌리면 ", /* @__PURE__ */ React.createElement("b", null, "모든 사용자"), "의 화면이 함께 바뀌어요."), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-end gap-2 rounded-xl bg-slate-50 p-3 ring-1 ring-inset ring-slate-200" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-[262px] flex-1" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "cp-name", className: "mb-1 block text-[16.5px] font-semibold text-slate-700" }, "체크포인트 이름"), /* @__PURE__ */ React.createElement(TextInput, { id: "cp-name", value: name, onChange: setName, placeholder: "예: 9월 마감 직전" })), /* @__PURE__ */ React.createElement(Btn, { kind: "primary", icon: "Save", disabled: busy === "save" || !name.trim(), onClick: doSave }, busy === "save" ? "저장 중…" : "지금 상태 저장")), err && /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-[16.5px] font-semibold text-rose-700", role: "alert" }, err), /* @__PURE__ */ React.createElement("div", { className: "mt-4 flex flex-col gap-2" }, rows === null && /* @__PURE__ */ React.createElement("p", { className: "py-6 text-center text-slate-500" }, "불러오는 중…"), rows !== null && cps.length === 0 && /* @__PURE__ */ React.createElement("p", { className: "rounded-lg bg-slate-50 py-6 text-center text-slate-500 ring-1 ring-inset ring-slate-200" }, "아직 저장한 체크포인트가 없습니다."), cps.map((r) => /* @__PURE__ */ React.createElement("div", { key: r.id, className: "flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface px-3.5 py-2.5 ring-1 ring-inset ring-slate-200" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "text-[18px] font-bold text-slate-900" }, r.name), /* @__PURE__ */ React.createElement("div", { className: "text-[15.5px] tabular-nums text-slate-500" }, fmtWhen(r.savedAt), " · ", r.period ? periodLabel(r.period.start, r.period.end) : "", " · 주차 ", r.weeks || 0, "건 · ", fmtBytes(r.bytes || 0), r.by ? ` · ${r.by}` : "")), /* @__PURE__ */ React.createElement("div", { className: "flex shrink-0 items-center gap-1.5" }, /* @__PURE__ */ React.createElement(Btn, { size: "sm", icon: "History", disabled: !!busy, onClick: () => setAsk({ type: "restore", r }) }, "이 시점으로 되돌리기"), /* @__PURE__ */ React.createElement(Btn, { size: "sm", kind: "dangerGhost", icon: "Trash2", disabled: !!busy, onClick: () => setAsk({ type: "del", r }) }, "삭제")))), /* @__PURE__ */ React.createElement("div", { className: "mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3.5 py-2.5 ring-1 ring-inset ring-slate-200" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-[18px] font-bold text-slate-700" }, "엑셀 원본"), /* @__PURE__ */ React.createElement("div", { className: "text-[15.5px] text-slate-500" }, "업로드된 팀별 OKR 엑셀·제품개발 일정 그대로")), /* @__PURE__ */ React.createElement(Btn, { size: "sm", kind: "dangerGhost", icon: "RotateCcw", onClick: () => setAsk({ type: "seed" }) }, "엑셀 원본으로 되돌리기"))), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement(Modal, { open, onClose, title: "체크포인트", width: "max-w-3xl", footer: /* @__PURE__ */ React.createElement(Btn, { kind: "primary", onClick: onClose }, "닫기") }, /* @__PURE__ */ React.createElement("p", { className: "mb-3 leading-relaxed text-slate-600" }, "OKR·주간 기록·제품개발 체크리스트·부스팅 미팅·업무 분장까지 지금 데이터를 통째로 저장해요. 되돌리면 저장한 그때 내용이 그대로 나오고, ", /* @__PURE__ */ React.createElement("b", null, "모든 사용자"), "의 화면이 함께 바뀌어요. 되돌리기 직전 상태는 ‘자동 저장’ 체크포인트로 남겨 둬요."), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-end gap-2 rounded-xl bg-slate-50 p-3 ring-1 ring-inset ring-slate-200" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-[262px] flex-1" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "cp-name", className: "mb-1 block text-[16.5px] font-semibold text-slate-700" }, "체크포인트 이름"), /* @__PURE__ */ React.createElement(TextInput, { id: "cp-name", value: name, onChange: setName, placeholder: "예: 9월 마감 직전" })), /* @__PURE__ */ React.createElement(Btn, { kind: "primary", icon: "Save", disabled: busy === "save" || !name.trim(), onClick: doSave }, busy === "save" ? "저장 중…" : "지금 상태 저장")), err && /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-[16.5px] font-semibold text-rose-700", role: "alert" }, err), /* @__PURE__ */ React.createElement("div", { className: "mt-4 flex flex-col gap-2" }, rows === null && /* @__PURE__ */ React.createElement("p", { className: "py-6 text-center text-slate-500" }, "불러오는 중…"), rows !== null && cps.length === 0 && /* @__PURE__ */ React.createElement("p", { className: "rounded-lg bg-slate-50 py-6 text-center text-slate-500 ring-1 ring-inset ring-slate-200" }, "아직 저장한 체크포인트가 없습니다."), cps.map((r) => /* @__PURE__ */ React.createElement("div", { key: r.id, className: "flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface px-3.5 py-2.5 ring-1 ring-inset ring-slate-200" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "text-[18px] font-bold text-slate-900" }, r.name), /* @__PURE__ */ React.createElement("div", { className: "text-[15.5px] tabular-nums text-slate-500" }, fmtWhen(r.savedAt), " · ", r.period ? periodLabel(r.period.start, r.period.end) : "", " · 주차 ", r.weeks || 0, "건", r.wl ? ` · 업무 분장 ${r.wl.people}명 ${r.wl.items}개` : " · 업무 분장 미포함", " · ", fmtBytes(r.bytes || 0), r.by ? ` · ${r.by}` : "")), /* @__PURE__ */ React.createElement("div", { className: "flex shrink-0 items-center gap-1.5" }, /* @__PURE__ */ React.createElement(Btn, { size: "sm", icon: "History", disabled: !!busy, onClick: () => setAsk({ type: "restore", r }) }, "이 시점으로 되돌리기"), /* @__PURE__ */ React.createElement(Btn, { size: "sm", kind: "dangerGhost", icon: "Trash2", disabled: !!busy, onClick: () => setAsk({ type: "del", r }) }, "삭제")))), /* @__PURE__ */ React.createElement("div", { className: "mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3.5 py-2.5 ring-1 ring-inset ring-slate-200" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-[18px] font-bold text-slate-700" }, "엑셀 원본"), /* @__PURE__ */ React.createElement("div", { className: "text-[15.5px] text-slate-500" }, "업로드된 팀별 OKR 엑셀·제품개발 일정 그대로")), /* @__PURE__ */ React.createElement(Btn, { size: "sm", kind: "dangerGhost", icon: "RotateCcw", onClick: () => setAsk({ type: "seed" }) }, "엑셀 원본으로 되돌리기"))), /* @__PURE__ */ React.createElement(
     Confirm,
     {
       open: !!ask,
@@ -9848,7 +9923,7 @@ function CheckpointDialog({ open, onClose, store, state, onRestore, onSeed, say,
       danger: true,
       title: ask && ask.type === "del" ? "체크포인트를 삭제할까요?" : ask && ask.type === "seed" ? "엑셀 원본으로 되돌릴까요?" : "이 시점으로 되돌릴까요?",
       confirmLabel: ask && ask.type === "del" ? "삭제" : "되돌리기",
-      body: ask && ask.type === "del" ? /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("b", null, "“", ask.r.name, "”"), " 체크포인트가 삭제됩니다. 지금 데이터는 그대로입니다.") : ask && ask.type === "seed" ? /* @__PURE__ */ React.createElement("p", null, "현재 데이터가 ", /* @__PURE__ */ React.createElement("b", null, "업로드된 엑셀 원본"), "으로 바뀌고 ", /* @__PURE__ */ React.createElement("b", null, "모든 사용자"), "에게 적용됩니다. 되돌리기 전에 체크포인트를 저장해 두는 것을 권합니다.") : ask ? /* @__PURE__ */ React.createElement("p", null, "현재 데이터가 ", /* @__PURE__ */ React.createElement("b", null, "“", ask.r.name, "”"), "(", fmtWhen(ask.r.savedAt), ") 시점으로 바뀌고 ", /* @__PURE__ */ React.createElement("b", null, "모든 사용자"), "에게 적용됩니다. 지금 데이터를 남기려면 먼저 체크포인트를 저장하세요.") : "",
+      body: ask && ask.type === "del" ? /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("b", null, "“", ask.r.name, "”"), " 체크포인트가 삭제됩니다. 지금 데이터는 그대로입니다.") : ask && ask.type === "seed" ? /* @__PURE__ */ React.createElement("p", null, "현재 데이터가 ", /* @__PURE__ */ React.createElement("b", null, "업로드된 엑셀 원본"), "으로 바뀌고 ", /* @__PURE__ */ React.createElement("b", null, "모든 사용자"), "에게 적용됩니다. 되돌리기 전에 체크포인트를 저장해 두는 것을 권합니다.") : ask ? /* @__PURE__ */ React.createElement("p", null, "현재 데이터가 ", /* @__PURE__ */ React.createElement("b", null, "“", ask.r.name, "”"), "(", fmtWhen(ask.r.savedAt), ") 시점으로 바뀌고 ", /* @__PURE__ */ React.createElement("b", null, "모든 사용자"), "에게 적용됩니다. 업무 분장도 그때 내용으로 바뀌어요(이름·소속 팀은 지금 그대로). 지금 데이터는 ‘자동 저장’ 체크포인트로 먼저 남겨 둬요.") : "",
       onConfirm: () => {
         const a = ask;
         setAsk(null);

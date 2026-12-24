@@ -5454,7 +5454,7 @@ const DECK_CSS = `.dk-root{--dk-t:clamp(34px,4.3vw,88px);--dk-h:clamp(26px,2.8vw
 .dk-b{font-size:var(--dk-b);line-height:1.42}.dk-s{font-size:var(--dk-s);line-height:1.45}.dk-m{font-size:var(--dk-m);line-height:1.4}
 @keyframes dkIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}.dk-in{animation:dkIn .24s cubic-bezier(.2,.7,.2,1) both}
 .dk-root input.dk-in-put{font-size:var(--dk-s)}
-.dk-root{word-break:keep-all;overflow-wrap:break-word}.dk-root h1,.dk-root h2,.dk-root h3{text-wrap:balance}.dk-root p,.dk-root blockquote,.dk-root figcaption,.dk-root li{text-wrap:pretty}
+.dk-root{word-break:keep-all;overflow-wrap:break-word} .dk-root [data-deck-slide]{--dk-t:calc(clamp(34px,4.3vw,88px)*var(--dk-z,1));--dk-h:calc(clamp(26px,2.8vw,60px)*var(--dk-z,1));--dk-b:calc(clamp(19px,1.8vw,40px)*var(--dk-z,1));--dk-s:calc(clamp(16px,1.3vw,28px)*var(--dk-z,1));--dk-m:calc(clamp(14px,1.02vw,22px)*var(--dk-z,1));white-space:pre-line;word-break:keep-all;overflow-wrap:break-word} .dk-root [data-deck-slide] p,.dk-root [data-deck-slide] li,.dk-root [data-deck-slide] blockquote{text-wrap:pretty} .dk-root [data-deck-slide] input,.dk-root [data-deck-slide] textarea{white-space:normal} .dk-root [data-deck-slide] .truncate{white-space:normal;overflow:visible;text-overflow:clip} .dk-root [data-deck-slide] .bm-dk-pc b{white-space:normal;overflow:visible;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .dk-root [data-deck-slide] [data-dk-pipe] .truncate{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .dk-root [data-deck-slide] a,.dk-root [data-deck-slide] [data-url]{overflow-wrap:anywhere;word-break:break-all}.dk-root h1,.dk-root h2,.dk-root h3{text-wrap:balance}.dk-root p,.dk-root blockquote,.dk-root figcaption,.dk-root li{text-wrap:pretty}
 .dk-grid{display:grid;gap:clamp(14px,1.5vw,32px);grid-template-columns:minmax(0,1fr)}
 @media (min-width:768px){.dk-grid{height:100%;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-template-rows:repeat(var(--r),minmax(min-content,1fr))}}
 .dk-card{display:flex;min-width:0;flex-direction:column;gap:clamp(10px,1vh,18px);border-radius:1.5rem;background:rgb(var(--surface));padding:clamp(18px,1.9vw,40px);box-shadow:inset 0 0 0 1px rgb(var(--slate-200))}
@@ -5501,6 +5501,99 @@ function deckLists(t, d, prev) {
   };
 }
 const DECK_PER = { move: 4, learn: 4, miss: 3, block: 3, photo: 6, show: 5, plan: 4, need: 4, insight: 2, bmpipe: 1 };
+/* ==== 발표 모드: 화면 맞춤 ==== */
+const DK_LEN = (kind, x) => kind === "miss" ? [x.text, x.lesson] : kind === "plan" ? [x.how] : kind === "block" ? [x.text, x.help, x.decision] : kind === "insight" ? [x.text, x.apply] : [x.text];
+const DK_BUD_H = { learn: [36, 26], miss: [46, 20], need: [70, 16], insight: [60, 14] };
+const DK_BUD_N = { learn: [36, 18], miss: [36, 17], plan: [36, 17], block: [36, 17] };
+function dkLines(v, cpl) {
+  const t = String(v || "").trim();
+  if (!t) return 0;
+  return t.split("\n").reduce((a, l) => a + Math.max(1, Math.ceil(l.trim().length / cpl)), 0);
+}
+function deckChunks(kind, arr) {
+  const per = DECK_PER[kind] || 1, b = (BOOST_HALF ? DK_BUD_H : DK_BUD_N)[kind];
+  if (!b) return chunkOf(arr, per);
+  const [cpl, bud] = b, out = [];
+  let cur = [], w = 0;
+  for (const x of arr) {
+    const wx = (kind === "block" ? 3.5 : 2) + DK_LEN(kind, x).reduce((a, v) => a + dkLines(v, cpl), 0);
+    if (cur.length && (w + wx > bud || cur.length >= per)) {
+      out.push(cur);
+      cur = [];
+      w = 0;
+    }
+    cur.push(x);
+    w += wx;
+  }
+  if (cur.length) out.push(cur);
+  return out;
+}
+const SK_BUD = { voice: [44, 16], text: [80, 15] };
+function showChunks(ty, all) {
+  const per = SK_PER[ty] || 4, b = SK_BUD[ty];
+  if (!b) return chunkOf(all, per);
+  const [cpl, bud] = b, out = [];
+  let cur = [], w = 0;
+  for (const x of all) {
+    const wx = 2 + dkLines(x.text, cpl) + (x.src ? 1 : 0);
+    if (cur.length && (w + wx > bud || cur.length >= per)) {
+      out.push(cur);
+      cur = [];
+      w = 0;
+    }
+    cur.push(x);
+    w += wx;
+  }
+  if (cur.length) out.push(cur);
+  return out;
+}
+function deckOverflow(el) {
+  const R = el.getBoundingClientRect(), cs = getComputedStyle(el);
+  const top = R.top + parseFloat(cs.paddingTop) - 1, bot = R.bottom - parseFloat(cs.paddingBottom) + 1;
+  if (el.scrollHeight > el.clientHeight + 2) return true;
+  for (const e of el.querySelectorAll("p,li,h1,h2,h3,h4,b,small,span,blockquote,figure,img,button,dd,dt")) {
+    const r = e.getBoundingClientRect();
+    if (r.height < 1) continue;
+    if (r.bottom > bot || r.top < top) return true;
+  }
+  return false;
+}
+function DeckFit({ id, children }) {
+  const ref = useRef(null);
+  const fit = () => {
+    const el = ref.current;
+    if (!el) return;
+    let z = 1;
+    const min = /:pipe:/.test(id) ? 0.6 : 0.73;
+    el.style.setProperty("--dk-z", "1");
+    while (deckOverflow(el) && z > min) {
+      z = Math.round((z - 0.04) * 100) / 100;
+      el.style.setProperty("--dk-z", String(z));
+    }
+    el.dataset.deckZ = String(z);
+  };
+  useLayoutEffect(fit);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let t = null;
+    const later = () => {
+      clearTimeout(t);
+      t = setTimeout(fit, 80);
+    };
+    window.addEventListener("resize", later);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(later) : null;
+    if (ro && el.firstElementChild) ro.observe(el.firstElementChild);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(later).catch(() => {
+    });
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("resize", later);
+      ro && ro.disconnect();
+    };
+  }, [id]);
+  return React.createElement("div", { ref, className: "dk-in absolute inset-0 overflow-y-auto px-[6vw] py-[4.5vh]", "data-deck-slide": id }, children);
+}
 function deckSlides(teams, month, dataFor, state) {
   const prevKey = shiftMonth(month, -1);
   const out = [{ id: "all", kind: "all", team: null, page: 0, pages: 1 }];
@@ -5509,7 +5602,7 @@ function deckSlides(teams, month, dataFor, state) {
     const d = dataFor(month, t.id), prev = dataFor(prevKey, t.id);
     const L = deckLists(t, d, prev);
     const add = (kind, n) => {
-      const pages = Math.max(1, Math.ceil(n / (DECK_PER[kind] || 1)));
+      const pages = Math.max(1, L[kind] ? deckChunks(kind, L[kind]).length : Math.ceil(n / (DECK_PER[kind] || 1)));
       for (let p = 0; p < pages; p++) out.push({ id: `${t.id}:${kind}:${p}`, kind, team: t, page: p, pages });
     };
     out.push({ id: `${t.id}:intro:0`, kind: "intro", team: t, page: 0, pages: 1 });
@@ -5530,7 +5623,7 @@ function deckSlides(teams, month, dataFor, state) {
         continue;
       }
       const n = L.show.filter((x) => x.type === ty).length;
-      const pages = Math.ceil(n / (SK_PER[ty] || 4));
+      const pages = n ? showChunks(ty, L.show.filter((x) => x.type === ty)).length : 0;
       for (let p = 0; p < pages; p++) out.push({ id: `${t.id}:show-${ty}:${p}`, kind: "show", st: ty, team: t, page: p, pages });
     }
     if (isHalfKey(month)) add("insight", L.insight.length);
@@ -5558,7 +5651,7 @@ function DeckTag({ team, uid }) {
   const f = uid && boostTargets(team).find((x) => x.uid === uid);
   if (!f) return null;
   const kr = f.level === "KR";
-  return /* @__PURE__ */ React.createElement("span", { className: cx("dk-m inline-flex max-w-full items-center gap-2 rounded-lg px-2.5 py-1 font-bold", kr ? "bg-indigo-50 text-indigo-700" : "bg-slate-100 text-slate-700"), "data-kr-tag": true, "data-tag-level": f.level }, /* @__PURE__ */ React.createElement("span", { className: "whitespace-nowrap" }, f.code), /* @__PURE__ */ React.createElement("span", { className: cx("truncate font-medium", kr ? "text-indigo-600/80" : "text-slate-500") }, shortName(f.name, 28)));
+  return /* @__PURE__ */ React.createElement("span", { className: cx("dk-m inline-flex max-w-full items-center gap-2 rounded-lg px-2.5 py-1 font-bold", kr ? "bg-indigo-50 text-indigo-700" : "bg-slate-100 text-slate-700"), "data-kr-tag": true, "data-tag-level": f.level }, /* @__PURE__ */ React.createElement("span", { className: "whitespace-nowrap" }, f.code), /* @__PURE__ */ React.createElement("span", { className: cx("truncate font-medium", kr ? "text-indigo-600/80" : "text-slate-500") }, f.name));
 }
 function DeckToggle({ options, value, onChange, label, ro }) {
   return /* @__PURE__ */ React.createElement("div", { className: "inline-flex shrink-0 rounded-full bg-surface p-1 ring-1 ring-inset ring-slate-300", role: "group", "aria-label": label }, options.map(([v, l]) => /* @__PURE__ */ React.createElement(
@@ -5690,14 +5783,14 @@ function DeckSlide({ s, ctx }) {
     return /* @__PURE__ */ React.createElement("div", { className: "flex h-full flex-col justify-center gap-[4.5vh]", "data-deck-kind": "all" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "dk-s mb-2 font-bold text-indigo-700" }, "TAD STORY OKR"), /* @__PURE__ */ React.createElement("h1", { className: "dk-t font-bold text-slate-900" }, monthLabel(month), hv(" 부스팅 미팅", " OKR 발표")), /* @__PURE__ */ React.createElement("p", { className: "dk-s mt-3 text-slate-600" }, "팀마다 10분 · ", BFLOW().join(" → "))), /* @__PURE__ */ React.createElement("dl", { className: "grid grid-cols-3 gap-[2vw]" }, (BOOST_HALF ? halfStats(teams, (id) => dataFor(month, id)) : [["리더가 답할 도움", leader.length, "건"], ["열린 도움 요청", open.length, "건"], ["나눌 인사이트", insights, "개"]]).map(([l, v, u]) => /* @__PURE__ */ React.createElement("div", { key: l, className: "border-l-4 border-slate-200 pl-[1.2vw]" }, /* @__PURE__ */ React.createElement("dt", { className: "dk-s font-semibold text-slate-500" }, l), /* @__PURE__ */ React.createElement("dd", { className: "dk-t font-bold tabular-nums text-slate-900" }, v, /* @__PURE__ */ React.createElement("span", { className: "dk-s ml-1 font-semibold text-slate-400" }, u))))), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-[1.4vw] md:grid-cols-3 xl:grid-cols-5" }, teams.map((t2) => {
       const pf2 = profileOf(t2);
       const tm = boostTeamMove(t2, moves[t2.id] || {}, calc, month);
-      return /* @__PURE__ */ React.createElement("button", { key: t2.id, type: "button", onClick: () => jump(`${t2.id}:intro:0`), className: "relative flex items-center gap-[1vw] overflow-hidden rounded-2xl bg-surface p-[1.3vw] text-left ring-1 ring-slate-200 transition hover:ring-2 hover:ring-indigo-400", "data-deck-team": t2.id }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "absolute inset-x-0 top-0 h-1.5", style: { background: pf2.accent } }), /* @__PURE__ */ React.createElement(TeamRing, { tm, accent: pf2.accent, size: ring }), /* @__PURE__ */ React.createElement("span", { className: "flex min-w-0 flex-col gap-1" }, /* @__PURE__ */ React.createElement("span", { className: "dk-s truncate font-bold text-slate-900" }, t2.name), /* @__PURE__ */ React.createElement(DeckDelta, { delta: tm.delta, cls: "dk-m" })));
+      return /* @__PURE__ */ React.createElement("button", { key: t2.id, type: "button", onClick: () => jump(`${t2.id}:intro:0`), className: "relative flex flex-col items-center gap-[1.2vh] overflow-hidden rounded-2xl bg-surface p-[1.3vw] text-center ring-1 ring-slate-200 transition hover:ring-2 hover:ring-indigo-400", "data-deck-team": t2.id }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "absolute inset-x-0 top-0 h-1.5", style: { background: pf2.accent } }), /* @__PURE__ */ React.createElement(TeamRing, { tm, accent: pf2.accent, size: ring }), /* @__PURE__ */ React.createElement("span", { className: "flex min-w-0 flex-col items-center gap-1" }, /* @__PURE__ */ React.createElement("span", { className: "dk-s whitespace-nowrap font-bold leading-tight text-slate-900" }, t2.name), /* @__PURE__ */ React.createElement(DeckDelta, { delta: tm.delta, cls: "dk-m" })));
     })), /* @__PURE__ */ React.createElement("p", { className: "dk-m text-slate-500" }, hv("진척률은 평가가 아니라 이야기의 출발점이에요. 팀끼리 견주지 않고 각 팀의 지난달과 이번 달만 봐요.", null)));
   }
   const t = s.team, pf = profileOf(t), A = pf.accent;
   const d = dataFor(month, t.id), prev = dataFor(prevKey, t.id);
   const L = deckLists(t, d, prev);
   const mv = moves[t.id] || {};
-  const page = (kind) => chunkOf(L[kind], DECK_PER[kind])[s.page] || [];
+  const page = (kind) => deckChunks(kind, L[kind])[s.page] || [];
   const set = (fn) => setFor(month, t.id, fn), setPrev = (fn) => setFor(prevKey, t.id, fn);
   const patchB = (fn0, uid, fn) => fn0((x) => {
     const y = (x.blockers || []).find((z) => z.uid === uid);
@@ -5826,7 +5919,7 @@ function DeckSlide({ s, ctx }) {
   if (s.kind === "show" && s.st) {
     const ty = s.st, per = SK_PER[ty] || 4;
     const all = L.show.filter((x) => x.type === ty);
-    const xs = all.slice(s.page * per, s.page * per + per);
+    const xs = showChunks(ty, all)[s.page] || [];
     const cols = ty === "number" || ty === "partner" ? xs.length > 4 ? "sk-g3" : xs.length > 1 ? "sk-g2" : "" : ty === "voice" && xs.length > 1 ? "sk-g2" : "";
     return split({ title: React.createElement(SkTitle, { ty }), sub: ty === "link" ? "누르면 새 창에서 열려요" : null, children: React.createElement("div", { className: "sk-g " + cols, "data-deck-sk": ty }, xs.map((x) => React.createElement(SkItem, { key: x.uid, x, team: t, prevD: prev, kind: showKind(pf.kind) }))) });
   }
@@ -5855,8 +5948,8 @@ function DeckSlide({ s, ctx }) {
     const note = String((d.special || {}).note || "").trim();
     return split({
       title: pf.title,
-      sub: "체크리스트에서 자동으로 모아요",
-      children: /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-[2.4vh]" }, /* @__PURE__ */ React.createElement("div", { style: { zoom: Math.max(1, Math.min(1.35, vp.w / 1400)) } }, /* @__PURE__ */ React.createElement(TeamSpecialView, { kind: pf.kind, team: t, d, state, calc, month, accent: A })), note && /* @__PURE__ */ React.createElement("div", { className: "border-t border-slate-200 pt-[2vh]", "data-pd-note": true }, /* @__PURE__ */ React.createElement("div", { className: "dk-m mb-1 font-bold text-slate-500" }, "부연 설명"), /* @__PURE__ */ React.createElement("p", { className: "dk-b whitespace-pre-wrap text-slate-800" }, note)))
+      sub: null,
+      children: /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-[2.4vh]" }, /* @__PURE__ */ React.createElement("div", { "data-dk-pipe": true, style: { zoom: `calc(${Math.max(1, Math.min(1.35, vp.w / 1400))} * var(--dk-z, 1))` } }, /* @__PURE__ */ React.createElement(TeamSpecialView, { kind: pf.kind, team: t, d, state, calc, month, accent: A })), note && /* @__PURE__ */ React.createElement("div", { className: "border-t border-slate-200 pt-[2vh]", "data-pd-note": true }, /* @__PURE__ */ React.createElement("div", { className: "dk-m mb-1 font-bold text-slate-500" }, "부연 설명"), /* @__PURE__ */ React.createElement("p", { className: "dk-b whitespace-pre-wrap text-slate-800" }, note)))
     });
   }
   if (s.kind === "plan") {
@@ -5953,7 +6046,7 @@ function BoostDeck({ state, calc, teams, month, dataFor, setFor, moves, startTea
   const groups = [{ key: "all", name: "한눈에", accent: "rgb(var(--slate-400))", items: slides.map((x, n) => [x, n]).filter(([x]) => !x.team) }, ...teams.map((t) => ({ key: t.id, name: t.name, accent: profileOf(t).accent, items: slides.map((x, n) => [x, n]).filter(([x]) => x.team && x.team.id === t.id) }))];
   const ctx = { teams, month, dataFor, setFor, moves, calc, state, jump, openPhoto: (list, i) => setBig({ list, i: Math.max(0, i) }), vp, slides, insAll, setInsAll };
   const pf = s.team ? profileOf(s.team) : null;
-  return /* @__PURE__ */ React.createElement("div", { className: "dk-root fixed inset-0 z-[70] flex flex-col bg-page", role: "dialog", "aria-modal": "true", "aria-label": "발표 모드", "data-deck": true, "data-present-bar": true, onTouchStart: onTS, onTouchEnd: onTE }, /* @__PURE__ */ React.createElement("style", { dangerouslySetInnerHTML: { __html: DECK_CSS } }), /* @__PURE__ */ React.createElement("div", { className: "flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-200 bg-surface/80 px-[2vw] py-2.5 backdrop-blur", "data-deck-bar": true }, /* @__PURE__ */ React.createElement("span", { className: "hidden text-[16px] font-bold text-slate-500 sm:inline" }, monthLabel(month), hv(" 부스팅", " OKR 발표")), s.team && /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-2 text-[16px] font-bold text-slate-900" }, /* @__PURE__ */ React.createElement("span", { className: "h-2.5 w-2.5 rounded-full", style: { background: pf.accent } }), s.team.name, /* @__PURE__ */ React.createElement("span", { className: "font-semibold text-slate-400" }, "· ", DSTEP()[s.kind])), s.team && /* @__PURE__ */ React.createElement(BoostTimer, { resetKey: s.team.id }), /* @__PURE__ */ React.createElement("span", { className: "ml-auto inline-flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-[15px] font-semibold tabular-nums text-slate-500", "data-deck-count": true }, idx + 1, " / ", slides.length), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: toggleFs, className: "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[15px] font-semibold text-slate-600 ring-1 ring-inset ring-slate-300 hover:bg-slate-100", "aria-pressed": fs }, /* @__PURE__ */ React.createElement(Icon, { name: fs ? "Minimize2" : "Maximize2", size: 16 }), /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, fs ? "창 모드" : "전체 화면")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: exit, className: "inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-[15px] font-bold text-slate-700 hover:bg-slate-200", "data-deck-exit": true, "aria-label": "발표 끝내기" }, /* @__PURE__ */ React.createElement(Icon, { name: "X", size: 16 }), /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, "끝내기")))), /* @__PURE__ */ React.createElement("div", { className: "relative min-h-0 flex-1" }, /* @__PURE__ */ React.createElement("div", { key: s.id, className: "dk-in absolute inset-0 overflow-y-auto px-[6vw] py-[4.5vh]", "data-deck-slide": s.id }, /* @__PURE__ */ React.createElement(DeckSlide, { s, ctx })), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => go(idx - 1), disabled: idx === 0, "aria-label": "이전 장", className: "absolute left-[1vw] top-1/2 hidden -translate-y-1/2 rounded-full bg-surface/90 p-3 text-slate-600 shadow ring-1 ring-slate-200 hover:text-slate-900 disabled:opacity-0 md:block", "data-deck-prev": true }, /* @__PURE__ */ React.createElement(Icon, { name: "ChevronLeft", size: 28 })), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => go(idx + 1), disabled: idx === slides.length - 1, "aria-label": "다음 장", className: "absolute right-[1vw] top-1/2 hidden -translate-y-1/2 rounded-full bg-surface/90 p-3 text-slate-600 shadow ring-1 ring-slate-200 hover:text-slate-900 disabled:opacity-0 md:block", "data-deck-next": true }, /* @__PURE__ */ React.createElement(Icon, { name: "ChevronRight", size: 28 }))), /* @__PURE__ */ React.createElement("nav", { className: "flex shrink-0 items-center gap-[1.2vw] overflow-x-auto border-t border-slate-200 bg-surface/80 px-[2vw] py-2.5", "aria-label": "슬라이드 목록", "data-deck-progress": true }, groups.map((g) => /* @__PURE__ */ React.createElement("div", { key: g.key, className: "flex shrink-0 items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => g.items[0] && go(g.items[0][1]), className: cx("whitespace-nowrap text-[14px] font-bold", s.team ? s.team.id === g.key ? "text-slate-900" : "text-slate-400 hover:text-slate-700" : g.key === "all" ? "text-slate-900" : "text-slate-400 hover:text-slate-700") }, g.name), /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1" }, g.items.map(([x, n]) => /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: "dk-root fixed inset-0 z-[70] flex flex-col bg-page", role: "dialog", "aria-modal": "true", "aria-label": "발표 모드", "data-deck": true, "data-present-bar": true, onTouchStart: onTS, onTouchEnd: onTE }, /* @__PURE__ */ React.createElement("style", { dangerouslySetInnerHTML: { __html: DECK_CSS } }), /* @__PURE__ */ React.createElement("div", { className: "flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-200 bg-surface/80 px-[2vw] py-2.5 backdrop-blur", "data-deck-bar": true }, /* @__PURE__ */ React.createElement("span", { className: "hidden text-[16px] font-bold text-slate-500 sm:inline" }, monthLabel(month), hv(" 부스팅", " OKR 발표")), s.team && /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-2 text-[16px] font-bold text-slate-900" }, /* @__PURE__ */ React.createElement("span", { className: "h-2.5 w-2.5 rounded-full", style: { background: pf.accent } }), s.team.name, /* @__PURE__ */ React.createElement("span", { className: "font-semibold text-slate-400" }, "· ", DSTEP()[s.kind])), s.team && /* @__PURE__ */ React.createElement(BoostTimer, { resetKey: s.team.id }), /* @__PURE__ */ React.createElement("span", { className: "ml-auto inline-flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-[15px] font-semibold tabular-nums text-slate-500", "data-deck-count": true }, idx + 1, " / ", slides.length), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: toggleFs, className: "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[15px] font-semibold text-slate-600 ring-1 ring-inset ring-slate-300 hover:bg-slate-100", "aria-pressed": fs }, /* @__PURE__ */ React.createElement(Icon, { name: fs ? "Minimize2" : "Maximize2", size: 16 }), /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, fs ? "창 모드" : "전체 화면")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: exit, className: "inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-[15px] font-bold text-slate-700 hover:bg-slate-200", "data-deck-exit": true, "aria-label": "발표 끝내기" }, /* @__PURE__ */ React.createElement(Icon, { name: "X", size: 16 }), /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, "끝내기")))), /* @__PURE__ */ React.createElement("div", { className: "relative min-h-0 flex-1" }, /* @__PURE__ */ React.createElement(DeckFit, { key: s.id, id: s.id }, /* @__PURE__ */ React.createElement(DeckSlide, { s, ctx })), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => go(idx - 1), disabled: idx === 0, "aria-label": "이전 장", className: "absolute left-[1vw] top-1/2 hidden -translate-y-1/2 rounded-full bg-surface/90 p-3 text-slate-600 shadow ring-1 ring-slate-200 hover:text-slate-900 disabled:opacity-0 md:block", "data-deck-prev": true }, /* @__PURE__ */ React.createElement(Icon, { name: "ChevronLeft", size: 28 })), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => go(idx + 1), disabled: idx === slides.length - 1, "aria-label": "다음 장", className: "absolute right-[1vw] top-1/2 hidden -translate-y-1/2 rounded-full bg-surface/90 p-3 text-slate-600 shadow ring-1 ring-slate-200 hover:text-slate-900 disabled:opacity-0 md:block", "data-deck-next": true }, /* @__PURE__ */ React.createElement(Icon, { name: "ChevronRight", size: 28 }))), /* @__PURE__ */ React.createElement("nav", { className: "flex shrink-0 items-center gap-[1.2vw] overflow-x-auto border-t border-slate-200 bg-surface/80 px-[2vw] py-2.5", "aria-label": "슬라이드 목록", "data-deck-progress": true }, groups.map((g) => /* @__PURE__ */ React.createElement("div", { key: g.key, className: "flex shrink-0 items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => g.items[0] && go(g.items[0][1]), className: cx("whitespace-nowrap text-[14px] font-bold", s.team ? s.team.id === g.key ? "text-slate-900" : "text-slate-400 hover:text-slate-700" : g.key === "all" ? "text-slate-900" : "text-slate-400 hover:text-slate-700") }, g.name), /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1" }, g.items.map(([x, n]) => /* @__PURE__ */ React.createElement(
     "button",
     {
       key: x.id,

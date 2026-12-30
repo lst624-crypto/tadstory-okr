@@ -6263,24 +6263,32 @@ function DeckHead({ team, step, title, page, pages, right }) {
 function DeckQuote({ x, team, star, big }) {
   return /* @__PURE__ */ React.createElement("figure", { className: "dk-card mid", "data-deck-note": true }, (star || x.kr || x.label) && /* @__PURE__ */ React.createElement("figcaption", { className: "flex flex-wrap items-center gap-2" }, star && /* @__PURE__ */ React.createElement("span", { className: "dk-s text-amber-500" }, "⭐"), x.label && /* @__PURE__ */ React.createElement("span", { className: "dk-m font-bold text-slate-400" }, x.label), /* @__PURE__ */ React.createElement(DeckTag, { team, uid: x.kr })), /* @__PURE__ */ React.createElement("blockquote", { className: cx("whitespace-pre-wrap font-semibold text-slate-900", big ? "dk-h" : "dk-b") }, x.text));
 }
+/** 발표용 리모컨·키보드 신호 → next | prev | first | last | exit | full | "" */
+function dkKey(e) {
+  if (e.ctrlKey || e.altKey || e.metaKey) return "";
+  const k = e.key || "", c = e.code || "";
+  if (k === "Escape") return "exit";
+  if (c === "KeyF" || k === "f" || k === "F") return "full";
+  if (k === "Home") return "first";
+  if (k === "End") return "last";
+  if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace", "MediaTrackPrevious", "BrowserBack"].includes(k) || ["ArrowLeft", "ArrowUp", "PageUp", "KeyP"].includes(c)) return "prev";
+  if (["ArrowRight", "ArrowDown", "PageDown", "Enter", " ", "Spacebar", "F5", "MediaTrackNext", "MediaPlayPause", "BrowserForward"].includes(k) || ["ArrowRight", "ArrowDown", "PageDown", "Enter", "NumpadEnter", "Space"].includes(c)) return "next";
+  if (k.length === 1 || /^(Key|Digit|Numpad)/.test(c) || ["Period", "Comma", "Slash"].includes(c)) return "next";
+  return "";
+}
+const DK_ACT = "a,button,input,textarea,select,label,[role=button],[contenteditable=true]";
 function DeckLightbox({ list, i, onI, onClose }) {
   const x = list[i] || {};
   const { src } = useMedia(x.media);
   useEffect(() => {
     const k = (e) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        e.stopPropagation();
-        onClose();
-      } else if (e.key === "ArrowRight" || e.key === " ") {
-        e.preventDefault();
-        e.stopPropagation();
-        onI((i + 1) % list.length);
-      } else if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        e.stopPropagation();
-        onI((i - 1 + list.length) % list.length);
-      }
+      const a = dkKey(e);
+      if (!a || a === "full") return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.repeat) return;
+      if (a === "exit" || a === "next" && i >= list.length - 1 || a === "prev" && i <= 0) onClose();
+      else if (a === "next" || a === "prev") onI(i + (a === "next" ? 1 : -1));
     };
     window.addEventListener("keydown", k, true);
     return () => window.removeEventListener("keydown", k, true);
@@ -6580,25 +6588,79 @@ function BoostDeck({ state, calc, teams, month, dataFor, setFor, moves, startTea
   useEffect(() => {
     const k = (e) => {
       if (big) return;
-      const tg = e.target && e.target.tagName;
-      if (tg === "INPUT" || tg === "TEXTAREA" || tg === "SELECT") {
-        if (e.key === "Escape") e.target.blur();
+      const a = dkKey(e), tg = e.target && e.target.tagName;
+      if (tg === "INPUT" || tg === "TEXTAREA") {
+        if (a === "exit") {
+          e.target.blur();
+          return;
+        }
+        if (e.key !== "PageDown" && e.key !== "PageUp" && e.key !== "F5") return;
+        e.target.blur();
+      }
+      if (!a) return;
+      if (a === "exit") {
+        exit();
         return;
       }
-      if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) {
-        e.preventDefault();
-        go(idx + 1);
-      } else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) {
-        e.preventDefault();
-        go(idx - 1);
-      } else if (e.key === "Home") go(0);
-      else if (e.key === "End") go(slides.length - 1);
-      else if (e.key === "Escape" && !document.fullscreenElement) exit();
-      else if (e.key === "f" || e.key === "F") toggleFs();
+      e.preventDefault();
+      if (e.repeat) return;
+      if (a === "next") go(idx + 1);
+      else if (a === "prev") go(idx - 1);
+      else if (a === "first") go(0);
+      else if (a === "last") go(slides.length - 1);
+      else if (a === "full") toggleFs();
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   });
+  const rootRef = useRef(null), press = useRef({ x: 0, y: 0, at: 0 });
+  useEffect(() => {
+    if (rootRef.current) rootRef.current.focus({ preventScroll: true });
+  }, []);
+  const isAct = (e) => !!(e.target && e.target.closest && e.target.closest(DK_ACT));
+  const tap = (d) => {
+    const now = Date.now();
+    if (now - press.current.at < 160) return;
+    press.current.at = now;
+    go(idx + d);
+  };
+  const mouse = {
+    onMouseDown: (e) => {
+      press.current.x = e.clientX;
+      press.current.y = e.clientY;
+      if (e.button === 1 || e.button > 2) e.preventDefault();
+    },
+    onMouseUp: (e) => {
+      if (big || e.button < 3) return;
+      e.preventDefault();
+      tap(e.button === 3 ? -1 : 1);
+    },
+    onClick: (e) => {
+      if (big) return;
+      if (isAct(e)) {
+        const el = e.target.closest("button");
+        if (el) el.blur();
+        return;
+      }
+      if (e.detail > 0 && Math.hypot(e.clientX - press.current.x, e.clientY - press.current.y) > 12) return;
+      tap(1);
+    },
+    onAuxClick: (e) => {
+      if (!big && e.button === 1 && !isAct(e)) {
+        e.preventDefault();
+        tap(1);
+      }
+    },
+    onContextMenu: (e) => {
+      if (big || e.target.closest("a,input,textarea")) return;
+      e.preventDefault();
+      if (e.nativeEvent && e.nativeEvent.pointerType === "touch") return;
+      tap(-1);
+    },
+    onChange: (e) => {
+      if (e.target.tagName === "SELECT") e.target.blur();
+    }
+  };
   const touch = useRef(null);
   const onTS = (e) => {
     const p = e.touches && e.touches[0];
@@ -6614,7 +6676,7 @@ function BoostDeck({ state, calc, teams, month, dataFor, setFor, moves, startTea
   const groups = [{ key: "all", name: "한눈에", accent: "rgb(var(--slate-400))", items: slides.map((x, n) => [x, n]).filter(([x]) => !x.team) }, ...teams.map((t) => ({ key: t.id, name: t.name, accent: profileOf(t).accent, items: slides.map((x, n) => [x, n]).filter(([x]) => x.team && x.team.id === t.id) }))];
   const ctx = { teams, month, dataFor, setFor, moves, calc, state, jump, openPhoto: (list, i) => setBig({ list, i: Math.max(0, i) }), vp, slides, insAll, setInsAll };
   const pf = s.team ? profileOf(s.team) : null;
-  return /* @__PURE__ */ React.createElement("div", { className: "dk-root fixed inset-0 z-[70] flex flex-col bg-page", role: "dialog", "aria-modal": "true", "aria-label": "발표 모드", "data-deck": true, "data-present-bar": true, onTouchStart: onTS, onTouchEnd: onTE }, /* @__PURE__ */ React.createElement("style", { dangerouslySetInnerHTML: { __html: DECK_CSS } }), /* @__PURE__ */ React.createElement("div", { className: "flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-200 bg-surface/80 px-[2vw] py-2.5 backdrop-blur", "data-deck-bar": true }, /* @__PURE__ */ React.createElement("span", { className: "hidden text-[16px] font-bold text-slate-500 sm:inline" }, monthLabel(month), hv(" 부스팅", " OKR 발표")), s.team && /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-2 text-[16px] font-bold text-slate-900" }, /* @__PURE__ */ React.createElement("span", { className: "h-2.5 w-2.5 rounded-full", style: { background: pf.accent } }), s.team.name, /* @__PURE__ */ React.createElement("span", { className: "font-semibold text-slate-400" }, "· ", DSTEP()[s.kind])), s.team && /* @__PURE__ */ React.createElement(BoostTimer, { resetKey: s.team.id }), /* @__PURE__ */ React.createElement("span", { className: "ml-auto inline-flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-[15px] font-semibold tabular-nums text-slate-500", "data-deck-count": true }, idx + 1, " / ", slides.length), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: toggleFs, className: "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[15px] font-semibold text-slate-600 ring-1 ring-inset ring-slate-300 hover:bg-slate-100", "aria-pressed": fs }, /* @__PURE__ */ React.createElement(Icon, { name: fs ? "Minimize2" : "Maximize2", size: 16 }), /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, fs ? "창 모드" : "전체 화면")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: exit, className: "inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-[15px] font-bold text-slate-700 hover:bg-slate-200", "data-deck-exit": true, "aria-label": "발표 끝내기" }, /* @__PURE__ */ React.createElement(Icon, { name: "X", size: 16 }), /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, "끝내기")))), /* @__PURE__ */ React.createElement("div", { className: "relative min-h-0 flex-1" }, /* @__PURE__ */ React.createElement(DeckFit, { key: s.id, id: s.id }, /* @__PURE__ */ React.createElement(DeckSlide, { s, ctx })), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => go(idx - 1), disabled: idx === 0, "aria-label": "이전 장", className: "absolute left-[1vw] top-1/2 hidden -translate-y-1/2 rounded-full bg-surface/90 p-3 text-slate-600 shadow ring-1 ring-slate-200 hover:text-slate-900 disabled:opacity-0 md:block", "data-deck-prev": true }, /* @__PURE__ */ React.createElement(Icon, { name: "ChevronLeft", size: 28 })), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => go(idx + 1), disabled: idx === slides.length - 1, "aria-label": "다음 장", className: "absolute right-[1vw] top-1/2 hidden -translate-y-1/2 rounded-full bg-surface/90 p-3 text-slate-600 shadow ring-1 ring-slate-200 hover:text-slate-900 disabled:opacity-0 md:block", "data-deck-next": true }, /* @__PURE__ */ React.createElement(Icon, { name: "ChevronRight", size: 28 }))), /* @__PURE__ */ React.createElement("nav", { className: "flex shrink-0 items-center gap-[1.2vw] overflow-x-auto border-t border-slate-200 bg-surface/80 px-[2vw] py-2.5", "aria-label": "슬라이드 목록", "data-deck-progress": true }, groups.map((g) => /* @__PURE__ */ React.createElement("div", { key: g.key, className: "flex shrink-0 items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => g.items[0] && go(g.items[0][1]), className: cx("whitespace-nowrap text-[14px] font-bold", s.team ? s.team.id === g.key ? "text-slate-900" : "text-slate-400 hover:text-slate-700" : g.key === "all" ? "text-slate-900" : "text-slate-400 hover:text-slate-700") }, g.name), /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1" }, g.items.map(([x, n]) => /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: "dk-root fixed inset-0 z-[70] flex flex-col bg-page", role: "dialog", "aria-modal": "true", "aria-label": "발표 모드", "data-deck": true, "data-present-bar": true, ref: rootRef, tabIndex: -1, style: { outline: "none" }, onTouchStart: onTS, onTouchEnd: onTE, ...mouse }, /* @__PURE__ */ React.createElement("style", { dangerouslySetInnerHTML: { __html: DECK_CSS } }), /* @__PURE__ */ React.createElement("div", { className: "flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-200 bg-surface/80 px-[2vw] py-2.5 backdrop-blur", "data-deck-bar": true }, /* @__PURE__ */ React.createElement("span", { className: "hidden text-[16px] font-bold text-slate-500 sm:inline" }, monthLabel(month), hv(" 부스팅", " OKR 발표")), s.team && /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-2 text-[16px] font-bold text-slate-900" }, /* @__PURE__ */ React.createElement("span", { className: "h-2.5 w-2.5 rounded-full", style: { background: pf.accent } }), s.team.name, /* @__PURE__ */ React.createElement("span", { className: "font-semibold text-slate-400" }, "· ", DSTEP()[s.kind])), s.team && /* @__PURE__ */ React.createElement(BoostTimer, { resetKey: s.team.id }), /* @__PURE__ */ React.createElement("span", { className: "ml-auto inline-flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-[15px] font-semibold tabular-nums text-slate-500", "data-deck-count": true }, idx + 1, " / ", slides.length), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: toggleFs, className: "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[15px] font-semibold text-slate-600 ring-1 ring-inset ring-slate-300 hover:bg-slate-100", "aria-pressed": fs }, /* @__PURE__ */ React.createElement(Icon, { name: fs ? "Minimize2" : "Maximize2", size: 16 }), /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, fs ? "창 모드" : "전체 화면")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: exit, className: "inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-[15px] font-bold text-slate-700 hover:bg-slate-200", "data-deck-exit": true, "aria-label": "발표 끝내기" }, /* @__PURE__ */ React.createElement(Icon, { name: "X", size: 16 }), /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, "끝내기")))), /* @__PURE__ */ React.createElement("div", { className: "relative min-h-0 flex-1" }, /* @__PURE__ */ React.createElement(DeckFit, { key: s.id, id: s.id }, /* @__PURE__ */ React.createElement(DeckSlide, { s, ctx })), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => go(idx - 1), disabled: idx === 0, "aria-label": "이전 장", className: "absolute left-[1vw] top-1/2 hidden -translate-y-1/2 rounded-full bg-surface/90 p-3 text-slate-600 shadow ring-1 ring-slate-200 hover:text-slate-900 disabled:opacity-0 md:block", "data-deck-prev": true }, /* @__PURE__ */ React.createElement(Icon, { name: "ChevronLeft", size: 28 })), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => go(idx + 1), disabled: idx === slides.length - 1, "aria-label": "다음 장", className: "absolute right-[1vw] top-1/2 hidden -translate-y-1/2 rounded-full bg-surface/90 p-3 text-slate-600 shadow ring-1 ring-slate-200 hover:text-slate-900 disabled:opacity-0 md:block", "data-deck-next": true }, /* @__PURE__ */ React.createElement(Icon, { name: "ChevronRight", size: 28 }))), /* @__PURE__ */ React.createElement("nav", { className: "flex shrink-0 items-center gap-[1.2vw] overflow-x-auto border-t border-slate-200 bg-surface/80 px-[2vw] py-2.5", "aria-label": "슬라이드 목록", "data-deck-progress": true }, groups.map((g) => /* @__PURE__ */ React.createElement("div", { key: g.key, className: "flex shrink-0 items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => g.items[0] && go(g.items[0][1]), className: cx("whitespace-nowrap text-[14px] font-bold", s.team ? s.team.id === g.key ? "text-slate-900" : "text-slate-400 hover:text-slate-700" : g.key === "all" ? "text-slate-900" : "text-slate-400 hover:text-slate-700") }, g.name), /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1" }, g.items.map(([x, n]) => /* @__PURE__ */ React.createElement(
     "button",
     {
       key: x.id,
@@ -6625,7 +6687,7 @@ function BoostDeck({ state, calc, teams, month, dataFor, setFor, moves, startTea
       className: "h-2.5 rounded-full transition-all",
       style: { width: n === idx ? 22 : 10, background: n === idx ? g.accent : "rgb(var(--slate-300))" }
     }
-  ))))), /* @__PURE__ */ React.createElement("span", { className: "ml-auto hidden whitespace-nowrap text-[13.5px] text-slate-400 lg:inline" }, "← → 넘기기 · F 전체 화면 · Esc 끝내기")), big && /* @__PURE__ */ React.createElement(DeckLightbox, { list: big.list, i: big.i, onI: (i) => setBig((b) => ({ ...b, i })), onClose: () => setBig(null) }));
+  ))))), /* @__PURE__ */ React.createElement("span", { className: "ml-auto hidden whitespace-nowrap text-[13.5px] text-slate-400 lg:inline" }, "클릭·리모컨 다음 · 오른쪽 클릭 이전 · Esc 끝내기")), big && /* @__PURE__ */ React.createElement(DeckLightbox, { list: big.list, i: big.i, onI: (i) => setBig((b) => ({ ...b, i })), onClose: () => setBig(null) }));
 }
 function BoostingPage({ state, calc, update, say, me, present, onPresent }) {
   const [key, setKey] = useState(boostDefaultMonth);

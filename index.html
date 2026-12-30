@@ -5486,7 +5486,7 @@ function TeamRing({ tm, accent, size = 104, stroke, label = "목표 달성", big
   const prevLen = Math.max(0, s * C - gap), nowLen = Math.max(0, (e - s) * C);
   const rot = (f) => `rotate(${-90 + f * 360} ${cxy} ${cxy})`;
   const desc = empty ? "이 달은 기록이 없어요" : `지금 ${pct(tm.end)}` + (isNum(tm.delta) ? ` · ${hv("지난달 말", "시즌 시작")} ${pct(tm.start)}에서 ${tm.delta >= 0 ? "+" : ""}${(Math.round(tm.delta * 1e3) / 10).toFixed(1)}%p` : "");
-  return /* @__PURE__ */ React.createElement("div", { className: "relative shrink-0", style: { width: size, height: size }, role: "img", "aria-label": `${label} ${desc}`, title: size >= 40 ? desc : void 0, "data-team-ring": true, "data-ring-end": empty ? "" : Math.round(tm.end * 1e3) / 10 }, /* @__PURE__ */ React.createElement("svg", { width: size, height: size, viewBox: `0 0 ${size} ${size}`, "aria-hidden": "true", className: "block" }, /* @__PURE__ */ React.createElement("circle", { cx: cxy, cy: cxy, r, fill: "none", strokeWidth: sw, className: empty ? "stroke-slate-200" : "stroke-slate-100", strokeDasharray: empty ? "3 5" : void 0 }), prevLen > 0 && /* @__PURE__ */ React.createElement("circle", { cx: cxy, cy: cxy, r, fill: "none", stroke: accent, strokeOpacity: "0.32", strokeWidth: sw, strokeDasharray: `${prevLen} ${C}`, transform: rot(0), "data-ring-prev": true }), nowLen > 0.5 && /* @__PURE__ */ React.createElement("circle", { cx: cxy, cy: cxy, r, fill: "none", stroke: accent, strokeWidth: sw, strokeDasharray: `${nowLen} ${C}`, transform: rot(s), className: "boost-ring-now", style: { "--len": nowLen }, "data-ring-now": true })), size >= 40 && !bare && /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 flex flex-col items-center justify-center text-center leading-none" }, empty ? /* @__PURE__ */ React.createElement("span", { className: "text-[13.5px] font-semibold text-slate-400" }, "기록 없음") : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: cx("font-bold tabular-nums text-slate-900", size >= 200 ? "" : big ? "text-[30px]" : size >= 96 ? "text-[21px]" : "text-[16px]"), style: size >= 200 ? { fontSize: Math.round(size * 0.2) } : void 0 }, Math.round(tm.end * 100), /* @__PURE__ */ React.createElement("span", { className: cx("font-semibold text-slate-400", size >= 200 ? "" : big ? "text-[17px]" : "text-[13px]"), style: size >= 200 ? { fontSize: Math.round(size * 0.1) } : void 0 }, "%")), size >= 96 && /* @__PURE__ */ React.createElement("span", { className: cx("mt-1 font-semibold text-slate-500", size >= 200 ? "" : big ? "text-[14px]" : "text-[12.5px]"), style: size >= 200 ? { fontSize: Math.round(size * 0.055), marginTop: Math.round(size * 0.02) } : void 0 }, label))));
+  return /* @__PURE__ */ React.createElement("div", { className: "relative shrink-0", style: { width: size, height: size }, role: "img", "aria-label": `${label} ${desc}`, title: size >= 40 ? desc : void 0, "data-team-ring": true, "data-ring-end": empty ? "" : Math.round(tm.end * 1e3) / 10 }, /* @__PURE__ */ React.createElement("svg", { width: size, height: size, viewBox: `0 0 ${size} ${size}`, "aria-hidden": "true", className: "block" }, /* @__PURE__ */ React.createElement("circle", { cx: cxy, cy: cxy, r, fill: "none", strokeWidth: sw, className: empty ? "stroke-slate-200" : "stroke-slate-100", strokeDasharray: empty ? "3 5" : void 0 }), prevLen > 0 && /* @__PURE__ */ React.createElement("circle", { cx: cxy, cy: cxy, r, fill: "none", stroke: accent, strokeOpacity: "0.32", strokeWidth: sw, strokeDasharray: `${prevLen} ${C}`, transform: rot(0), "data-ring-prev": true }), nowLen > 0.5 && /* @__PURE__ */ React.createElement("circle", { cx: cxy, cy: cxy, r, fill: "none", stroke: accent, strokeWidth: sw, strokeDasharray: `${nowLen} ${C}`, transform: rot(s), className: "boost-ring-now", style: { "--len": nowLen }, "data-ring-now": true })), size >= 40 && !bare && /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 flex flex-col items-center justify-center text-center leading-none" }, empty ? /* @__PURE__ */ React.createElement("span", { className: "text-[13.5px] font-semibold text-slate-400" }, "기록 없음") : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: cx("font-bold tabular-nums text-slate-900", size >= 130 ? "" : big ? "text-[30px]" : size >= 96 ? "text-[21px]" : "text-[16px]"), style: size >= 130 ? { fontSize: Math.round(size * (size < 200 ? 0.22 : 0.2)) } : void 0 }, Math.round(tm.end * 100), /* @__PURE__ */ React.createElement("span", { className: cx("font-semibold text-slate-400", size >= 130 ? "" : big ? "text-[17px]" : "text-[13px]"), style: size >= 130 ? { fontSize: Math.round(size * 0.1) } : void 0 }, "%")), size >= 96 && /* @__PURE__ */ React.createElement("span", { className: cx("mt-1 font-semibold text-slate-500", size >= 130 ? "" : big ? "text-[14px]" : "text-[12.5px]"), style: size >= 130 ? { fontSize: Math.round(size * (size < 200 ? 0.085 : 0.055)), marginTop: Math.round(size * 0.02) } : void 0 }, label))));
 }
 const periodTxt = (p) => {
   const f = (iso) => iso ? `${Number(iso.slice(5, 7))}.${Number(iso.slice(8, 10))}` : "";
@@ -5940,16 +5940,27 @@ function BoostShowEdit({ team, d, prevD, kind, set, state, calc, month, accent, 
     return /* @__PURE__ */ React.createElement("li", { key: x.uid, className: "flex items-center gap-2.5 rounded-xl px-3 py-2 ring-1 ring-inset ring-slate-200", "data-show-row": x.type }, x.type === "photo" ? /* @__PURE__ */ React.createElement("span", { className: "h-12 w-16 shrink-0 overflow-hidden rounded-lg" }, /* @__PURE__ */ React.createElement(PhotoImg, { id: x.media, alt: x.title, className: "h-12 w-16" })) : /* @__PURE__ */ React.createElement("span", { className: "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500", title: t.label }, /* @__PURE__ */ React.createElement(Icon, { name: t.icon, size: 16 })), /* @__PURE__ */ React.createElement("div", { className: "flex min-w-0 flex-1 flex-col gap-0.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-[13px] font-bold text-slate-400" }, t.label), x.type === "number" ? /* @__PURE__ */ React.createElement("span", { className: "flex flex-wrap items-baseline gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-[16px] font-semibold text-slate-700" }, x.label), /* @__PURE__ */ React.createElement("input", { value: x.value || "", onChange: (e) => setVal(x, "value", e.target.value), "aria-label": `${x.label} 값`, className: "w-32 rounded border-0 bg-transparent px-1 text-[18px] font-bold tabular-nums text-slate-900 ring-1 ring-inset ring-transparent hover:ring-slate-300 focus:bg-surface focus:ring-indigo-400 focus:outline-none" }), prevNumberOf(prevD, kind, x.label) && /* @__PURE__ */ React.createElement("span", { className: "text-[14px] text-slate-500" }, "지난달 ", prevNumberOf(prevD, kind, x.label))) : /* @__PURE__ */ React.createElement("span", { className: "line-clamp-2 text-[16px] text-slate-800" }, summary(x)), x.kr && /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement(KrTag, { team, uid: x.kr }))), /* @__PURE__ */ React.createElement("button", { type: "button", "aria-label": `${t.label} 삭제`, onClick: () => del(x), className: "shrink-0 rounded p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" }, /* @__PURE__ */ React.createElement(Icon, { name: "Trash2", size: 16 })));
   })));
 }
-const DECK_CSS = `.dk-root{--dk-t:clamp(34px,4.3vw,88px);--dk-h:clamp(26px,2.8vw,60px);--dk-b:clamp(19px,1.8vw,40px);--dk-s:clamp(16px,1.3vw,28px);--dk-m:clamp(14px,1.02vw,22px)}
+const DECK_CSS = `.dk-root{--dk-t:clamp(36px,4.8vw,98px);--dk-h:clamp(27px,2.85vw,62px);--dk-b:clamp(21px,2.25vw,50px);--dk-s:clamp(18px,1.9vw,42px);--dk-m:clamp(15px,1.35vw,30px)}
 .dk-t{font-size:var(--dk-t);line-height:1.08;letter-spacing:-.01em}.dk-h{font-size:var(--dk-h);line-height:1.15;letter-spacing:-.01em}
 .dk-b{font-size:var(--dk-b);line-height:1.42}.dk-s{font-size:var(--dk-s);line-height:1.45}.dk-m{font-size:var(--dk-m);line-height:1.4}
 @keyframes dkIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}.dk-in{animation:dkIn .24s cubic-bezier(.2,.7,.2,1) both}
 .dk-root input.dk-in-put{font-size:var(--dk-s)}
-.dk-root{word-break:keep-all;overflow-wrap:break-word} .dk-root [data-deck-slide]{--dk-t:calc(clamp(34px,4.3vw,88px)*var(--dk-z,1));--dk-h:calc(clamp(26px,2.8vw,60px)*var(--dk-z,1));--dk-b:calc(clamp(19px,1.8vw,40px)*var(--dk-z,1));--dk-s:calc(clamp(16px,1.3vw,28px)*var(--dk-z,1));--dk-m:calc(clamp(14px,1.02vw,22px)*var(--dk-z,1));white-space:pre-line;word-break:keep-all;overflow-wrap:break-word} .dk-root [data-deck-slide] p,.dk-root [data-deck-slide] li,.dk-root [data-deck-slide] blockquote{text-wrap:pretty} .dk-root [data-deck-slide] input,.dk-root [data-deck-slide] textarea{white-space:normal} .dk-root [data-deck-slide] .truncate{white-space:normal;overflow:visible;text-overflow:clip} .dk-root [data-deck-slide] .bm-dk-pc b{white-space:normal;overflow:visible;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .dk-root [data-deck-slide] [data-dk-pipe] .truncate{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .dk-root [data-deck-slide] a,.dk-root [data-deck-slide] [data-url]{overflow-wrap:anywhere;word-break:break-all}.dk-root h1,.dk-root h2,.dk-root h3{text-wrap:balance}.dk-root p,.dk-root blockquote,.dk-root figcaption,.dk-root li{text-wrap:pretty}
+.dk-root{word-break:keep-all;overflow-wrap:break-word} .dk-root [data-deck-slide]{--dk-t:calc(clamp(36px,4.8vw,98px)*var(--dk-z,1));--dk-h:calc(clamp(27px,2.85vw,62px)*var(--dk-z,1));--dk-b:calc(clamp(21px,2.25vw,50px)*var(--dk-z,1));--dk-s:calc(clamp(18px,1.9vw,42px)*var(--dk-z,1));--dk-m:calc(clamp(15px,1.35vw,30px)*var(--dk-z,1));white-space:pre-line;word-break:keep-all;overflow-wrap:break-word} .dk-root [data-deck-slide] p,.dk-root [data-deck-slide] li,.dk-root [data-deck-slide] blockquote{text-wrap:pretty} .dk-root [data-deck-slide] input,.dk-root [data-deck-slide] textarea{white-space:normal} .dk-root [data-deck-slide] .truncate{white-space:normal;overflow:visible;text-overflow:clip} .dk-root [data-deck-slide] .bm-dk-pc b{white-space:normal;overflow:visible;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .dk-root [data-deck-slide] [data-dk-pipe] .truncate{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .dk-root [data-deck-slide] a,.dk-root [data-deck-slide] [data-url]{overflow-wrap:anywhere;word-break:break-all}.dk-root h1,.dk-root h2,.dk-root h3{text-wrap:balance}.dk-root p,.dk-root blockquote,.dk-root figcaption,.dk-root li{text-wrap:pretty}
 .dk-grid{display:grid;gap:clamp(14px,1.5vw,32px);grid-template-columns:minmax(0,1fr)}
 @media (min-width:768px){.dk-grid{height:100%;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-template-rows:repeat(var(--r),minmax(min-content,1fr))}}
 .dk-card{display:flex;min-width:0;flex-direction:column;gap:clamp(10px,1vh,18px);border-radius:1.5rem;background:rgb(var(--surface));padding:clamp(18px,1.9vw,40px);box-shadow:inset 0 0 0 1px rgb(var(--slate-200))}
-.dk-card.mid{justify-content:center}`;
+.dk-card.mid{justify-content:center} .dk-tx{display:block}.dk-ln{display:block;white-space:normal;text-wrap:pretty;word-break:keep-all;overflow-wrap:break-word}.dk-ln.gp{margin-top:.62em}.dk-ln.mk{display:flex}.dk-ln.mk .m{flex:none}.dk-ln.mk .x{min-width:0;text-wrap:pretty}.dk-ln.hd{font-weight:800}.dk-tx.ol .dk-ln:not(.hd):not(.mk){font-weight:500}
+.dk-root .dk-ms *{overflow-wrap:normal!important}
+.dk-root .bm-kr{align-items:flex-start}.dk-root .bm-kr .n{white-space:normal;overflow:visible;text-wrap:pretty;line-height:1.4}
+.dk-root .bm-dk-tx,.dk-root .bm-dk-fl p,.dk-root .bm-dk-nd li,.dk-root .sk-text p,.dk-root .sk-voice p{line-height:1.52;text-wrap:pretty;white-space:normal}
+.dk-root .bm-dk-ins h3{white-space:normal}.dk-root .bm-dk-ins p{line-height:1.5;display:flex;gap:.6em}.dk-root .bm-dk-ins p .k{flex:none}
+.dk-root .bm-dk-fl{row-gap:2.6vh}.dk-root .bm-dk-fl .k{line-height:1.9}
+.dk-root [data-deck-slide] [data-deck-main]{--dk-b:calc(clamp(21px,2.25vw,50px)*var(--dk-z,1)*var(--dk-g,1));--dk-s:calc(clamp(18px,1.9vw,42px)*var(--dk-z,1)*var(--dk-g,1));--dk-m:calc(clamp(15px,1.35vw,30px)*var(--dk-z,1)*var(--dk-g,1));--dk-h:calc(clamp(27px,2.85vw,62px)*var(--dk-z,1)*var(--dk-g,1))}
+.dk-root .bm-dk-col{gap:2.2vh}
+.dk-root .dk-pipe{display:flex;flex-direction:column;justify-content:center;gap:3.2vh;min-height:100%}
+.dk-root .dk-pipe-h{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:2vh 3vw}.dk-root .dk-pipe-h .bm-dk-nums{margin-top:0;gap:2.6vw}
+.dk-root .dk-pipe .bm-dk-p3 h4{font-size:var(--dk-s)}
+.dk-root [data-deck-slide] .dk-pipe .bm-dk-pc b{display:block;-webkit-line-clamp:none;overflow:visible;font-size:calc(var(--dk-s)*.92);text-wrap:balance}`;
 const DECK_STEP = { all: "한눈에 보기", intro: "팀 소개", prev: "지난달 돌아보기", move: "이번 달 움직임", learn: "이야기 나누기", miss: "이야기 나누기", block: "이야기 나누기", photo: "결과물", show: "결과물", pipe: "제품 파이프라인", plan: "다음 달 계획" };
 const tidyText = (t) => String(t || "").replace(/\s+/g, " ").replace(/([,，])(?=\S)/g, "$1 ").trim();
 const objClauses = (t) => tidyText(t).split(/(?<=[,，])\s+/).filter(Boolean);
@@ -5991,15 +6002,41 @@ function deckLists(t, d, prev) {
     prevB: prev.blockers || []
   };
 }
-const DECK_PER = { move: 4, learn: 4, miss: 3, block: 3, photo: 6, show: 5, plan: 4, need: 4, insight: 2, bmpipe: 1 };
+const DECK_PER = { move: 4, learn: 4, miss: 2, block: 3, photo: 6, show: 5, plan: 4, need: 4, insight: 2, bmpipe: 1 };
+/* ==== 발표 모드 글: 적은 줄마다 한 덩어리로 · 짧은 말은 붙여서 줄바꿈 ==== */
+const DK_NB = "\u00a0";
+function dkNb(v) {
+  return String(v || "").replace(/(\d) (?=(?:회|건|개|명|분|시간|일|주|주차|개월|월|년|곳|원|차|품목|가지|번|배|%|kg|g)(?![가-힣]{3}))/g, "$1" + DK_NB).replace(/(^|\s)(월|주|약|총|연|제|매월|매주|하루|최소|최대) (?=\d)/g, "$1$2" + DK_NB).replace(/([가-힣]) (?=(?:수|것|때|등|뿐|중|및|후|전|데|점)(?:[은는이가을를도의에만과와로]|에서|으로|까지|부터)?(?:[\s.,!?)·]|$))/g, "$1" + DK_NB).replace(/(→|-|•|·) (?=\S)/g, "$1" + DK_NB).replace(/([가-힣A-Za-z])·(?=[가-힣A-Za-z])/g, "$1\u2060·\u2060").replace(/([A-Za-z]{1,3})\/(?=[가-힣A-Za-z])/g, "$1\u2060/\u2060");
+}
+const DK_MK = /^(\d{1,2}[.)]|[-•*·※✓▶])\s*(?=\S)/;
+function DkText({ text }) {
+  const ls = String(text || "").replace(/\r/g, "").split("\n").map((l) => l.trim());
+  while (ls.length && !ls[0]) ls.shift();
+  while (ls.length && !ls[ls.length - 1]) ls.pop();
+  const num = ls.filter((l) => /^\d{1,2}[.)]\s*\S/.test(l)).length;
+  const out = [];
+  let gap = false;
+  ls.forEach((l, i) => {
+    if (!l) {
+      gap = true;
+      return;
+    }
+    const m = l.match(DK_MK), isN = m && /\d/.test(m[1]);
+    const nx = ls[i + 1];
+    const hd = isN && num > 0 && nx && !DK_MK.test(nx);
+    out.push(React.createElement("span", { key: i, className: cx("dk-ln", m && "mk", hd && "hd", (gap || isN && i > 0) && "gp") }, m ? React.createElement(React.Fragment, null, React.createElement("span", { className: "m" }, m[1]), DK_NB, React.createElement("span", { className: "x" }, dkNb(l.slice(m[0].length)))) : dkNb(l)));
+    gap = false;
+  });
+  return React.createElement("span", { className: cx("dk-tx", num > 1 && "ol"), "data-dk-text": true }, out);
+}
 /* ==== 발표 모드: 화면 맞춤 ==== */
 const DK_LEN = (kind, x) => kind === "miss" ? [x.text, x.lesson] : kind === "plan" ? [x.how] : kind === "block" ? [x.text, x.help, x.decision] : kind === "insight" ? [x.text, x.apply] : [x.text];
-const DK_BUD_H = { learn: [36, 26], miss: [46, 20], need: [70, 16], insight: [60, 14] };
-const DK_BUD_N = { learn: [36, 18], miss: [36, 17], plan: [36, 17], block: [36, 17] };
+const DK_BUD_H = { learn: [38, 17], miss: [33, 17], need: [38, 17], insight: [32, 15] };
+const DK_BUD_N = { learn: [32, 14], miss: [32, 14], plan: [32, 14], block: [30, 14] };
 function dkLines(v, cpl) {
   const t = String(v || "").trim();
   if (!t) return 0;
-  return t.split("\n").reduce((a, l) => a + Math.max(1, Math.ceil(l.trim().length / cpl)), 0);
+  return t.split("\n").reduce((a, l) => a + (l.trim() ? Math.ceil(l.trim().length / cpl) : 0.6), 0);
 }
 function deckChunks(kind, arr) {
   const per = DECK_PER[kind] || 1, b = (BOOST_HALF ? DK_BUD_H : DK_BUD_N)[kind];
@@ -6019,7 +6056,7 @@ function deckChunks(kind, arr) {
   if (cur.length) out.push(cur);
   return out;
 }
-const SK_BUD = { voice: [44, 16], text: [80, 15] };
+const SK_BUD = { voice: [38, 15], text: [38, 15] };
 function showChunks(ty, all) {
   const per = SK_PER[ty] || 4, b = SK_BUD[ty];
   if (!b) return chunkOf(all, per);
@@ -6042,6 +6079,18 @@ function deckOverflow(el) {
   const R = el.getBoundingClientRect(), cs = getComputedStyle(el);
   const top = R.top + parseFloat(cs.paddingTop) - 1, bot = R.bottom - parseFloat(cs.paddingBottom) + 1;
   if (el.scrollHeight > el.clientHeight + 2) return true;
+  for (const m of el.querySelectorAll("[data-deck-main]")) if (m.scrollHeight > m.clientHeight + 2) return true;
+  el.classList.add("dk-ms");
+  let wide = false;
+  for (const e of el.querySelectorAll("p,li,h1,h2,h3,b,.dk-ln,.x,.n")) {
+    if (e.closest("a,[data-url]") || !e.clientWidth) continue;
+    if (e.scrollWidth > e.clientWidth + 2) {
+      wide = true;
+      break;
+    }
+  }
+  el.classList.remove("dk-ms");
+  if (wide) return true;
   for (const e of el.querySelectorAll("p,li,h1,h2,h3,h4,b,small,span,blockquote,figure,img,button,dd,dt")) {
     const r = e.getBoundingClientRect();
     if (r.height < 1) continue;
@@ -6049,19 +6098,50 @@ function deckOverflow(el) {
   }
   return false;
 }
+function dkTail(el, reset) {
+  for (const e of el.querySelectorAll(".dk-ln:not(.mk),.dk-ln.mk .x,.bm-kr .n,[data-dk-nm]")) {
+    e.style.textWrap = "";
+    if (reset) continue;
+    const r = document.createRange();
+    r.selectNodeContents(e);
+    const L = [];
+    for (const c of r.getClientRects()) {
+      if (c.width < 1) continue;
+      const p = L[L.length - 1];
+      if (p && Math.abs(p.y - c.top) < 6) p.r = Math.max(p.r, c.right);
+      else L.push({ y: c.top, l: c.left, r: c.right });
+    }
+    if (L.length > 1 && L.length < 7 && L[L.length - 1].r - L[L.length - 1].l < e.clientWidth * 0.42) e.style.textWrap = "balance";
+  }
+}
 function DeckFit({ id, children }) {
   const ref = useRef(null);
   const fit = () => {
     const el = ref.current;
     if (!el) return;
     let z = 1;
-    const min = /:pipe:/.test(id) ? 0.6 : 0.73;
+    const min = /:pipe:/.test(id) ? 0.6 : 0.62;
     el.style.setProperty("--dk-z", "1");
+    el.style.setProperty("--dk-g", "1");
+    dkTail(el, true);
     while (deckOverflow(el) && z > min) {
       z = Math.round((z - 0.04) * 100) / 100;
       el.style.setProperty("--dk-z", String(z));
     }
+    let g = 1;
+    if (z === 1 && el.querySelector("[data-deck-main]") && !/:(pipe|photo|prev|block):/.test(id)) {
+      for (const t of [1.24, 1.18, 1.12, 1.06]) {
+        el.style.setProperty("--dk-g", String(t));
+        if (!deckOverflow(el)) {
+          g = t;
+          break;
+        }
+      }
+      if (g === 1) el.style.setProperty("--dk-g", "1");
+    }
+    dkTail(el);
     el.dataset.deckZ = String(z);
+    el.dataset.deckG = String(g);
   };
   useLayoutEffect(fit);
   useEffect(() => {
@@ -6093,6 +6173,7 @@ function deckSlides(teams, month, dataFor, state) {
     const d = dataFor(month, t.id), prev = dataFor(prevKey, t.id);
     const L = deckLists(t, d, prev);
     const add = (kind, n) => {
+      if (!n) return;
       const pages = Math.max(1, L[kind] ? deckChunks(kind, L[kind]).length : Math.ceil(n / (DECK_PER[kind] || 1)));
       for (let p = 0; p < pages; p++) out.push({ id: `${t.id}:${kind}:${p}`, kind, team: t, page: p, pages });
     };
@@ -6225,15 +6306,15 @@ function SkItem({ x, team, prevD, kind }) {
   const tag = x.kr ? React.createElement(BmKr, { team, uid: x.kr, full: true }) : null;
   if (x.type === "number") {
     const pv = prevNumberOf(prevD, kind, x.label);
-    return React.createElement("div", { className: "sk-c sk-num sk-number", "data-deck-show": "number" }, React.createElement("span", { className: "lb" }, x.label), React.createElement("span", { className: "v" }, x.value || "-"), pv && React.createElement("span", { className: "pv" }, hv("지난달 ", "이전 "), pv), x.note && React.createElement("span", { className: "nt" }, x.note), tag);
+    return React.createElement("div", { className: "sk-c sk-num sk-number", "data-deck-show": "number" }, React.createElement("span", { className: "lb" }, x.label), React.createElement("span", { className: "v" }, x.value || "-"), pv && React.createElement("span", { className: "pv" }, hv("지난달 ", "이전 "), pv), x.note && React.createElement("span", { className: "nt" }, React.createElement(DkText, { text: x.note })), tag);
   }
-  if (x.type === "voice") return React.createElement("div", { className: "sk-c sk-voice", "data-deck-show": "voice" }, React.createElement("span", { className: "q", "aria-hidden": "true" }, "“"), React.createElement("p", null, x.text), x.src && React.createElement("span", { className: "src" }, "— ", x.src), tag);
+  if (x.type === "voice") return React.createElement("div", { className: "sk-c sk-voice", "data-deck-show": "voice" }, React.createElement("span", { className: "q", "aria-hidden": "true" }, "“"), React.createElement("p", null, React.createElement(DkText, { text: x.text })), x.src && React.createElement("span", { className: "src" }, "— ", x.src), tag);
   if (x.type === "link") {
     const u = safeUrl(x.url);
     return React.createElement("div", { className: "sk-c sk-link", "data-deck-show": "link" }, React.createElement("div", { style: { minWidth: 0, flex: 1, display: "flex", flexDirection: "column", gap: "0.6vh" } }, React.createElement("a", { className: "tt", href: u || void 0, target: "_blank", rel: "noopener noreferrer" }, x.title || u), React.createElement("span", { className: "u" }, u.replace(/^https?:\/\//, "")), tag), u && React.createElement("a", { className: "go", href: u, target: "_blank", rel: "noopener noreferrer" }, "열기", React.createElement(Icon, { name: "ArrowRight", size: 16 })));
   }
   if (x.type === "partner") return React.createElement("div", { className: "sk-c sk-partner", "data-deck-show": "partner" }, React.createElement("b", null, x.title), x.text && React.createElement("span", { className: "sk-sm" }, x.text), tag);
-  return React.createElement("div", { className: "sk-c sk-text", "data-deck-show": "text" }, React.createElement("p", null, x.text), tag);
+  return React.createElement("div", { className: "sk-c sk-text", "data-deck-show": "text" }, React.createElement("p", null, React.createElement(DkText, { text: x.text })), tag);
 }
 function DeckShowItem({ x, team, prevD, kind, accent }) {
   const tag = x.kr ? /* @__PURE__ */ React.createElement(DeckTag, { team, uid: x.kr }) : null;
@@ -6252,7 +6333,7 @@ function DeckShowItem({ x, team, prevD, kind, accent }) {
   return /* @__PURE__ */ React.createElement(DeckRow, { marker: mk, "data-deck-show": "text" }, tag && /* @__PURE__ */ React.createElement("span", null, tag), /* @__PURE__ */ React.createElement("p", { className: "dk-b whitespace-pre-wrap text-slate-800" }, x.text));
 }
 function DeckSplit({ team, step, page, pages, kind, accent, num, title, sub, count, aside, children }) {
-  return /* @__PURE__ */ React.createElement("div", { className: "grid h-full content-start gap-x-[5vw] gap-y-[3vh] md:grid-cols-[minmax(0,28fr)_minmax(0,72fr)] md:content-stretch md:items-center", "data-deck-kind": kind }, /* @__PURE__ */ React.createElement("div", { className: "flex min-w-0 flex-col gap-[1.6vh]", "data-deck-side": true }, /* @__PURE__ */ React.createElement("div", { className: "dk-m flex items-center gap-2 font-bold", style: { color: accent } }, /* @__PURE__ */ React.createElement("span", { className: "h-2.5 w-2.5 rounded-full", style: { background: accent } }), team.name, " · ", step, pages > 1 && /* @__PURE__ */ React.createElement("span", { className: "text-slate-400" }, "· ", page + 1, "/", pages)), num && /* @__PURE__ */ React.createElement("span", { className: "dk-h flex h-[1.5em] w-[1.5em] items-center justify-center rounded-full font-bold ring-[3px] ring-inset", style: { color: accent, "--tw-ring-color": accent } }, num), /* @__PURE__ */ React.createElement("h2", { className: "dk-h font-bold text-slate-900" }, title), sub && /* @__PURE__ */ React.createElement("p", { className: "dk-s text-slate-500" }, sub), count && /* @__PURE__ */ React.createElement("p", { className: "dk-m font-semibold text-slate-400" }, count), aside), /* @__PURE__ */ React.createElement("div", { className: "min-w-0 md:max-h-full md:overflow-y-auto md:pr-1", "data-deck-main": true }, children));
+  return /* @__PURE__ */ React.createElement("div", { className: "grid h-full content-start gap-y-[3vh] md:content-stretch md:items-center", style: { columnGap: "3.4vw", gridTemplateColumns: typeof window !== "undefined" && window.innerWidth < 768 ? "minmax(0,1fr)" : "minmax(0,29fr) minmax(0,71fr)" }, "data-deck-kind": kind }, /* @__PURE__ */ React.createElement("div", { className: "flex min-w-0 flex-col gap-[1.6vh]", "data-deck-side": true }, /* @__PURE__ */ React.createElement("div", { className: "dk-m flex items-center gap-2 font-bold", style: { color: accent } }, /* @__PURE__ */ React.createElement("span", { className: "h-2.5 w-2.5 rounded-full", style: { background: accent } }), team.name, " · ", step, pages > 1 && /* @__PURE__ */ React.createElement("span", { className: "text-slate-400" }, "· ", page + 1, "/", pages)), num && /* @__PURE__ */ React.createElement("span", { className: "dk-h flex h-[1.5em] w-[1.5em] items-center justify-center rounded-full font-bold ring-[3px] ring-inset", style: { color: accent, "--tw-ring-color": accent } }, num), /* @__PURE__ */ React.createElement("h2", { className: "dk-h font-bold text-slate-900" }, title), sub && /* @__PURE__ */ React.createElement("p", { className: "dk-s text-slate-500" }, sub), count && /* @__PURE__ */ React.createElement("p", { className: "dk-m font-semibold text-slate-400" }, count), aside), /* @__PURE__ */ React.createElement("div", { className: "min-w-0 md:max-h-full md:overflow-y-auto md:pr-1", "data-deck-main": true }, children));
 }
 function DeckList({ children }) {
   return /* @__PURE__ */ React.createElement("ul", { className: "flex flex-col border-t border-slate-200" }, children);
@@ -6270,7 +6351,7 @@ function DeckSlide({ s, ctx }) {
       const d2 = dataFor(month, t2.id);
       return d2.star && ["learn", "miss"].some((f) => notesFilled(d2, f).some((x) => x.uid === d2.star));
     }).length;
-    const ring = Math.round(Math.min(vp.h * 0.13, vp.w * 0.075));
+    const ring = Math.round(Math.min(vp.h * 0.175, vp.w * 0.1));
     return /* @__PURE__ */ React.createElement("div", { className: "flex h-full flex-col justify-center gap-[4.5vh]", "data-deck-kind": "all" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "dk-s mb-2 font-bold text-indigo-700" }, "TAD STORY OKR"), /* @__PURE__ */ React.createElement("h1", { className: "dk-t font-bold text-slate-900" }, monthLabel(month), hv(" 부스팅 미팅", " OKR 발표")), /* @__PURE__ */ React.createElement("p", { className: "dk-s mt-3 text-slate-600" }, "팀마다 10분 · ", BFLOW().join(" → "))), /* @__PURE__ */ React.createElement("dl", { className: "grid grid-cols-3 gap-[2vw]" }, (BOOST_HALF ? halfStats(teams, (id) => dataFor(month, id)) : [["리더가 답할 도움", leader.length, "건"], ["열린 도움 요청", open.length, "건"], ["나눌 인사이트", insights, "개"]]).map(([l, v, u]) => /* @__PURE__ */ React.createElement("div", { key: l, className: "border-l-4 border-slate-200 pl-[1.2vw]" }, /* @__PURE__ */ React.createElement("dt", { className: "dk-s font-semibold text-slate-500" }, l), /* @__PURE__ */ React.createElement("dd", { className: "dk-t font-bold tabular-nums text-slate-900" }, v, /* @__PURE__ */ React.createElement("span", { className: "dk-s ml-1 font-semibold text-slate-400" }, u))))), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-[1.4vw] md:grid-cols-3 xl:grid-cols-5" }, teams.map((t2) => {
       const pf2 = profileOf(t2);
       const tm = boostTeamMove(t2, moves[t2.id] || {}, calc, month);
@@ -6305,13 +6386,13 @@ function DeckSlide({ s, ctx }) {
     return split({
       title: "지난달 돌아보기",
       sub: `${monthLabel(prevKey)}에 정한 계획과 도움 요청, 어떻게 됐나요`,
-      children: /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-[3vh]" }, L.prevPlans.length > 0 && /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", { className: "dk-m mb-1 flex items-center gap-2 font-bold text-slate-500" }, /* @__PURE__ */ React.createElement(Icon, { name: "Target", size: 20 }), "실행 계획"), /* @__PURE__ */ React.createElement(DeckList, null, L.prevPlans.map((x) => /* @__PURE__ */ React.createElement(DeckRow, { key: x.uid, accent: A, "data-prev-plan": x.uid }, x.kr && /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement(DeckTag, { team: t, uid: x.kr })), /* @__PURE__ */ React.createElement("p", { className: "dk-b font-semibold text-slate-900" }, x.how), /* @__PURE__ */ React.createElement("div", { className: "mt-1 flex flex-wrap items-center gap-3" }, /* @__PURE__ */ React.createElement(DeckToggle, { ro: boostRo(t), label: "실행 결과", options: [["tried", "해 봤어요"], ["notyet", "이어서 해 볼게요"]], value: x.status, onChange: (v) => setPrevPlan(x.uid)((y) => {
+      children: /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-[3vh]" }, L.prevPlans.length > 0 && /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", { className: "dk-m mb-1 flex items-center gap-2 font-bold text-slate-500" }, /* @__PURE__ */ React.createElement(Icon, { name: "Target", size: 20 }), "실행 계획"), /* @__PURE__ */ React.createElement(DeckList, null, L.prevPlans.map((x) => /* @__PURE__ */ React.createElement(DeckRow, { key: x.uid, accent: A, "data-prev-plan": x.uid }, x.kr && /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement(DeckTag, { team: t, uid: x.kr })), /* @__PURE__ */ React.createElement("p", { className: "dk-b font-semibold text-slate-900" }, React.createElement(DkText, { text: x.how })), /* @__PURE__ */ React.createElement("div", { className: "mt-1 flex flex-wrap items-center gap-3" }, /* @__PURE__ */ React.createElement(DeckToggle, { ro: boostRo(t), label: "실행 결과", options: [["tried", "해 봤어요"], ["notyet", "이어서 해 볼게요"]], value: x.status, onChange: (v) => setPrevPlan(x.uid)((y) => {
         y.status = v;
       }) }), /* @__PURE__ */ React.createElement("div", { className: "min-w-[14em] flex-1" }, /* @__PURE__ */ React.createElement(DeckInput, { ro: boostRo(t), value: x.result, label: "실행 결과 메모", placeholder: "어떻게 됐나요? 짧게 한 줄", onChange: (v) => setPrevPlan(x.uid)((y) => {
         y.result = v;
       }) }))))))), L.prevB.length > 0 && /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", { className: "dk-m mb-1 flex items-center gap-2 font-bold text-slate-500" }, /* @__PURE__ */ React.createElement(Icon, { name: "Users", size: 20 }), "도움 요청"), /* @__PURE__ */ React.createElement(DeckList, null, L.prevB.map((b) => /* @__PURE__ */ React.createElement(DeckRow, { key: b.uid, accent: A, right: /* @__PURE__ */ React.createElement(DeckToggle, { ro: boostRo(t), label: "도움 요청 상태", options: [["done", "해결됨"]], value: b.status === "done" ? "done" : "", onChange: (v) => patchB(setPrev, b.uid, (y) => {
         y.status = v === "done" ? "done" : "open";
-      }) }) }, /* @__PURE__ */ React.createElement("p", { className: cx("dk-b font-semibold", b.status === "done" ? "text-slate-400 line-through" : "text-slate-900") }, b.text), /* @__PURE__ */ React.createElement("p", { className: "dk-s text-slate-500" }, b.decision ? /* @__PURE__ */ React.createElement(React.Fragment, null, "결정·지원: ", b.decision) : (b.to || []).includes("leader") ? /* @__PURE__ */ React.createElement("span", { className: "font-semibold text-indigo-700" }, "리더가 답할 차례예요") : "아직 정한 지원이 없어요"))))))
+      }) }) }, /* @__PURE__ */ React.createElement("p", { className: cx("dk-b font-semibold", b.status === "done" ? "text-slate-400 line-through" : "text-slate-900") }, React.createElement(DkText, { text: b.text })), /* @__PURE__ */ React.createElement("p", { className: "dk-s text-slate-500" }, b.decision ? /* @__PURE__ */ React.createElement(React.Fragment, null, "결정·지원: ", b.decision) : (b.to || []).includes("leader") ? /* @__PURE__ */ React.createElement("span", { className: "font-semibold text-indigo-700" }, "리더가 답할 차례예요") : "아직 정한 지원이 없어요"))))))
     });
   }
   if (s.kind === "move") {
@@ -6331,11 +6412,11 @@ function DeckSlide({ s, ctx }) {
             right: /* @__PURE__ */ React.createElement("span", { className: "flex shrink-0 flex-col items-end gap-0.5" }, /* @__PURE__ */ React.createElement(DeckDelta, { delta: m.delta }), isNum(m.end) && /* @__PURE__ */ React.createElement("span", { className: "dk-m font-semibold tabular-nums text-slate-400" }, "지금 ", Math.round(m.end * 100), "%")),
             "data-move-kr": k.uid
           },
-          /* @__PURE__ */ React.createElement("p", { className: "dk-b font-semibold text-slate-900" }, k.name),
+          /* @__PURE__ */ React.createElement("p", { className: "dk-b font-semibold text-slate-900", "data-dk-nm": true }, dkNb(k.name)),
           sig.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, sig.map((x) => /* @__PURE__ */ React.createElement("span", { key: x.k, className: "dk-m inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 font-semibold text-slate-700", "data-sig": x.k }, /* @__PURE__ */ React.createElement(Icon, { name: x.icon, size: 16 }), x.label, " ", m.sig[x.k].length))),
           insAll && /* @__PURE__ */ React.createElement("ul", { className: "mt-1 flex flex-col gap-1.5 border-l-4 pl-4", style: { borderColor: A }, "data-kr-ins": k.uid }, (k.ins || []).filter((i) => i.code).map((i) => {
             const im = (m.ins || {})[i.uid];
-            return /* @__PURE__ */ React.createElement("li", { key: i.uid, className: "dk-m flex flex-wrap items-center gap-x-4 gap-y-1" }, /* @__PURE__ */ React.createElement("span", { className: "shrink-0 rounded bg-slate-100 px-2 py-0.5 font-bold text-slate-600" }, i.code), /* @__PURE__ */ React.createElement("span", { className: cx("min-w-0 flex-1", nxIsDrop(i) ? "text-slate-400 line-through" : "text-slate-700") }, i.name, BOOST_TURN_MODS.includes(i.mod) && /* @__PURE__ */ React.createElement("span", { className: "ml-2 font-bold text-amber-700" }, nxMod(i.mod))), im && isNum(im.end) && !nxIsDrop(i) && /* @__PURE__ */ React.createElement("span", { className: "font-semibold tabular-nums text-slate-500" }, Math.round(im.end * 100), "%"), im && !nxIsDrop(i) && /* @__PURE__ */ React.createElement(DeckDelta, { delta: im.delta, cls: "dk-m" }));
+            return /* @__PURE__ */ React.createElement("li", { key: i.uid, className: "dk-m flex flex-wrap items-center gap-x-4 gap-y-1" }, /* @__PURE__ */ React.createElement("span", { className: "shrink-0 rounded bg-slate-100 px-2 py-0.5 font-bold text-slate-600" }, i.code), /* @__PURE__ */ React.createElement("span", { className: cx("min-w-0 flex-1", nxIsDrop(i) ? "text-slate-400 line-through" : "text-slate-700"), "data-dk-nm": true }, dkNb(i.name), BOOST_TURN_MODS.includes(i.mod) && /* @__PURE__ */ React.createElement("span", { className: "ml-2 font-bold text-amber-700" }, nxMod(i.mod))), im && isNum(im.end) && !nxIsDrop(i) && /* @__PURE__ */ React.createElement("span", { className: "font-semibold tabular-nums text-slate-500" }, Math.round(im.end * 100), "%"), im && !nxIsDrop(i) && /* @__PURE__ */ React.createElement(DeckDelta, { delta: im.delta, cls: "dk-m" }));
           }))
         );
       }))
@@ -6343,30 +6424,26 @@ function DeckSlide({ s, ctx }) {
   }
   if (BOOST_HALF && s.kind === "learn") {
     const xs = page("learn");
-    return split({ title: React.createElement(React.Fragment, null, React.createElement("span", { className: "bm-nw" }, "하반기에 잘 된 것과"), React.createElement("br"), React.createElement("span", { className: "bm-nw" }, "그 이유")), children: xs.length ? React.createElement("div", { className: xs.length > 1 ? "bm-dk-g2" : "bm-dk-col" }, xs.map((x) => React.createElement("div", { key: x.uid, className: "bm-dk-c win", "data-deck-note": true }, x.kr && React.createElement(BmKr, { team: t, uid: x.kr, full: true }), React.createElement("p", { className: "bm-dk-tx" }, x.text)))) : React.createElement(DeckEmpty, { text: "적은 내용이 없어요" }) });
+    return split({ title: React.createElement(React.Fragment, null, React.createElement("span", { className: "bm-nw" }, "하반기에 잘 된 것과"), React.createElement("br"), React.createElement("span", { className: "bm-nw" }, "그 이유")), children: xs.length ? React.createElement("div", { className: "bm-dk-col" }, xs.map((x) => React.createElement("div", { key: x.uid, className: "bm-dk-c win", "data-deck-note": true }, x.kr && React.createElement(BmKr, { team: t, uid: x.kr, full: true }), React.createElement("p", { className: "bm-dk-tx" }, React.createElement(DkText, { text: x.text }))))) : React.createElement(DeckEmpty, { text: "적은 내용이 없어요" }) });
   }
   if (BOOST_HALF && s.kind === "miss") {
     const xs = page("miss");
-    return split({ title: React.createElement(React.Fragment, null, React.createElement("span", { className: "bm-nw" }, "기대와 달랐던 것에서"), React.createElement("br"), React.createElement("span", { className: "bm-nw" }, "배운 것")), children: xs.length ? React.createElement("div", { className: "bm-dk-col" }, xs.map((x) => React.createElement("div", { key: x.uid, className: "bm-dk-c", "data-deck-note": true }, x.kr && React.createElement(BmKr, { team: t, uid: x.kr, full: true }), React.createElement("div", { className: "bm-dk-fl" }, String(x.text || "").trim() && React.createElement(React.Fragment, null, React.createElement("span", { className: "k w" }, "달랐던 점"), React.createElement("p", null, x.text)), String(x.lesson || "").trim() && React.createElement(React.Fragment, null, React.createElement("span", { className: "k l" }, "배운 점"), React.createElement("p", { className: "l" }, x.lesson)))))) : React.createElement(DeckEmpty, { text: "적은 내용이 없어요" }) });
+    return split({ title: React.createElement(React.Fragment, null, React.createElement("span", { className: "bm-nw" }, "기대와 달랐던 것에서"), React.createElement("br"), React.createElement("span", { className: "bm-nw" }, "배운 것")), children: xs.length ? React.createElement("div", { className: "bm-dk-col" }, xs.map((x) => React.createElement("div", { key: x.uid, className: "bm-dk-c", "data-deck-note": true }, x.kr && React.createElement(BmKr, { team: t, uid: x.kr, full: true }), React.createElement("div", { className: "bm-dk-fl" }, String(x.text || "").trim() && React.createElement(React.Fragment, null, React.createElement("span", { className: "k w" }, "달랐던 점"), React.createElement("p", null, React.createElement(DkText, { text: x.text }))), String(x.lesson || "").trim() && React.createElement(React.Fragment, null, React.createElement("span", { className: "k l" }, "배운 점"), React.createElement("p", { className: "l" }, React.createElement(DkText, { text: x.lesson }))))))) : React.createElement(DeckEmpty, { text: "적은 내용이 없어요" }) });
   }
   if (BOOST_HALF && s.kind === "insight") {
     const xs = page("insight");
-    return split({ title: React.createElement(React.Fragment, null, React.createElement("span", { className: "bm-nw" }, "하반기를 통해"), React.createElement("br"), React.createElement("span", { className: "bm-nw" }, "얻은 인사이트")), children: xs.length ? React.createElement("div", { className: "bm-dk-col" }, xs.map((x, i) => React.createElement("div", { key: x.uid, className: "bm-dk-ins " + (i ? "lt" : "dk"), "data-deck-half": "insight" }, React.createElement("h3", null, x.text), String(x.apply || "").trim() && React.createElement("p", null, "업무에 → ", x.apply)))) : React.createElement(DeckEmpty, { text: "적은 내용이 없어요" }) });
+    return split({ title: React.createElement(React.Fragment, null, React.createElement("span", { className: "bm-nw" }, "하반기를 통해"), React.createElement("br"), React.createElement("span", { className: "bm-nw" }, "얻은 인사이트")), children: xs.length ? React.createElement("div", { className: "bm-dk-col" }, xs.map((x, i) => React.createElement("div", { key: x.uid, className: "bm-dk-ins " + (i ? "lt" : "dk"), "data-deck-half": "insight" }, React.createElement("h3", null, React.createElement(DkText, { text: x.text })), String(x.apply || "").trim() && React.createElement("p", null, React.createElement("span", { className: "k" }, "업무에 →"), React.createElement(DkText, { text: x.apply }))))) : React.createElement(DeckEmpty, { text: "적은 내용이 없어요" }) });
   }
   if (BOOST_HALF && s.kind === "need") {
     const xs = page("need");
-    return split({ title: React.createElement(React.Fragment, null, React.createElement("span", { className: "bm-nw" }, "하반기에"), React.createElement("br"), React.createElement("span", { className: "bm-nw" }, "필요했던 도움")), children: xs.length ? React.createElement("ul", { className: "bm-dk-nd", "data-deck-half": "need" }, xs.map((x) => React.createElement("li", { key: x.uid }, x.text))) : React.createElement(DeckEmpty, { text: "적은 내용이 없어요" }) });
+    return split({ title: React.createElement(React.Fragment, null, React.createElement("span", { className: "bm-nw" }, "하반기에"), React.createElement("br"), React.createElement("span", { className: "bm-nw" }, "필요했던 도움")), children: xs.length ? React.createElement("ul", { className: "bm-dk-nd", "data-deck-half": "need" }, xs.map((x) => React.createElement("li", { key: x.uid }, React.createElement(DkText, { text: x.text })))) : React.createElement(DeckEmpty, { text: "적은 내용이 없어요" }) });
   }
   if (s.kind === "bmpipe") {
     const all = bmProducts(t, state);
     const ps = all.filter((p) => !s.cl || p.clKey === s.cl);
     const clName = ps.length ? ps[0].cl : "";
     const cnt = (b) => ps.filter((p) => p.b === b).length;
-    return split({
-      title: React.createElement(React.Fragment, null, React.createElement("span", { className: "bm-nw" }, "제품 파이프라인"), clName && React.createElement(React.Fragment, null, React.createElement("br"), React.createElement("span", { className: "bm-nw", style: { color: A } }, clName))),
-      aside: React.createElement("div", { className: "bm-dk-nums" }, BM_B.map(([b, l, c]) => React.createElement("div", { key: b }, React.createElement("b", { style: { color: c } }, cnt(b)), React.createElement("span", null, l)))),
-      children: React.createElement("div", { className: "bm-dk-p3", "data-deck-half": "pipe", style: { gridTemplateColumns: BM_B.map(([b]) => cnt(b) > 7 ? "minmax(0,2fr)" : "minmax(0,1fr)").join(" ") } }, BM_B.map(([b, l, c]) => React.createElement("div", { key: b, className: cnt(b) > 7 ? "bm-dk-two" : "" }, React.createElement("h4", { style: { color: c } }, React.createElement("i", { style: { background: c } }), l, React.createElement("span", { className: "n" }, cnt(b))), React.createElement("div", { className: "bm-dk-pl" }, ps.filter((p) => p.b === b).map((p) => React.createElement("div", { key: p.key, className: "bm-dk-pc " + b }, React.createElement("b", null, p.name)))))))
-    });
+    return React.createElement("div", { className: "dk-pipe", "data-deck-kind": "bmpipe" }, React.createElement("div", { className: "dk-pipe-h" }, React.createElement("div", null, React.createElement("div", { className: "dk-m mb-2 flex items-center gap-2 font-bold", style: { color: A } }, React.createElement("span", { className: "h-2.5 w-2.5 rounded-full", style: { background: A } }), t.name), React.createElement("h2", { className: "dk-h font-bold text-slate-900" }, "제품 파이프라인 ", clName && React.createElement("span", { style: { color: A } }, clName))), React.createElement("div", { className: "bm-dk-nums" }, BM_B.map(([b, l, c]) => React.createElement("div", { key: b }, React.createElement("b", { style: { color: c } }, cnt(b)), React.createElement("span", null, l))))), React.createElement("div", { className: "bm-dk-p3", "data-deck-half": "pipe", style: { gridTemplateColumns: BM_B.filter(([b]) => cnt(b)).map(([b]) => cnt(b) > 5 ? "minmax(0,2fr)" : "minmax(0,1fr)").join(" ") } }, BM_B.filter(([b]) => cnt(b)).map(([b, l, c]) => React.createElement("div", { key: b, className: cnt(b) > 5 ? "bm-dk-two" : "" }, React.createElement("h4", { style: { color: c } }, React.createElement("i", { style: { background: c } }), l, React.createElement("span", { className: "n" }, cnt(b))), React.createElement("div", { className: "bm-dk-pl" }, ps.filter((p) => p.b === b).map((p) => React.createElement("div", { key: p.key, className: "bm-dk-pc " + b }, React.createElement("b", null, p.name))))))));
   }
   if (s.kind === "learn" || s.kind === "miss") {
     const q = BQ()[s.kind === "learn" ? 0 : 1];
@@ -6376,7 +6453,7 @@ function DeckSlide({ s, ctx }) {
       title: q.title,
       sub: s.kind === "learn" ? "무엇이 잘 됐고, 왜 잘 됐을까요" : "안 된 시도, 오르지 않은 진척도 좋아요",
       count: L[s.kind].length > 1 ? `이야기 ${L[s.kind].length}개` : null,
-      children: xs.length ? /* @__PURE__ */ React.createElement(DeckList, null, xs.map((x) => /* @__PURE__ */ React.createElement(DeckRow, { key: x.uid, accent: A, star: d.star === x.uid, "data-deck-note": true }, x.kr && /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement(DeckTag, { team: t, uid: x.kr })), x.label && /* @__PURE__ */ React.createElement("span", { className: "dk-m font-bold text-slate-400" }, x.label), /* @__PURE__ */ React.createElement("p", { className: "dk-b font-semibold text-slate-900" }, x.text)))) : /* @__PURE__ */ React.createElement(DeckEmpty, { text: "적은 내용이 없어요" })
+      children: xs.length ? /* @__PURE__ */ React.createElement(DeckList, null, xs.map((x) => /* @__PURE__ */ React.createElement(DeckRow, { key: x.uid, accent: A, star: d.star === x.uid, "data-deck-note": true }, x.kr && /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement(DeckTag, { team: t, uid: x.kr })), x.label && /* @__PURE__ */ React.createElement("span", { className: "dk-m font-bold text-slate-400" }, x.label), /* @__PURE__ */ React.createElement("p", { className: "dk-b font-semibold text-slate-900" }, React.createElement(DkText, { text: x.text }))))) : /* @__PURE__ */ React.createElement(DeckEmpty, { text: "적은 내용이 없어요" })
     });
   }
   if (s.kind === "need" || s.kind === "insight") {
@@ -6387,7 +6464,7 @@ function DeckSlide({ s, ctx }) {
       title: nd ? BQ()[2].title : "하반기를 통해 얻은 인사이트",
       sub: nd ? "하반기 동안 전반적으로 어떤 도움이 필요했나요" : "다음 시즌에 가져갈 배움이에요",
       count: L[s.kind].length > 1 ? `${L[s.kind].length}개` : null,
-      children: xs.length ? React.createElement(DeckList, null, xs.map((x) => React.createElement(DeckRow, { key: x.uid, accent: A, "data-deck-half": s.kind }, React.createElement("p", { className: "dk-b whitespace-pre-wrap font-semibold text-slate-900" }, x.text)))) : React.createElement(DeckEmpty, { text: "적은 내용이 없어요" })
+      children: xs.length ? React.createElement(DeckList, null, xs.map((x) => React.createElement(DeckRow, { key: x.uid, accent: A, "data-deck-half": s.kind }, React.createElement("p", { className: "dk-b font-semibold text-slate-900" }, React.createElement(DkText, { text: x.text }))))) : React.createElement(DeckEmpty, { text: "적은 내용이 없어요" })
     });
   }
   if (s.kind === "block") {
@@ -6401,7 +6478,7 @@ function DeckSlide({ s, ctx }) {
         const done = b.status === "done";
         return /* @__PURE__ */ React.createElement(DeckRow, { key: b.uid, accent: A, right: /* @__PURE__ */ React.createElement(DeckToggle, { ro: boostRo(t), label: "도움 요청 상태", options: [["done", "해결됨"]], value: done ? "done" : "", onChange: (v) => patchB(set, b.uid, (y) => {
           y.status = v === "done" ? "done" : "open";
-        }) }), "data-boost-blocker": b.uid }, b.kr && /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement(DeckTag, { team: t, uid: b.kr })), /* @__PURE__ */ React.createElement("p", { className: cx("dk-b font-bold", done ? "text-slate-400 line-through" : "text-slate-900") }, b.text), (b.help || (b.to || []).length > 0) && /* @__PURE__ */ React.createElement("div", { className: "dk-s flex flex-wrap items-center gap-x-3 gap-y-1.5 text-slate-600" }, b.help && /* @__PURE__ */ React.createElement("span", null, b.help), (b.to || []).length > 0 && /* @__PURE__ */ React.createElement("span", { className: "whitespace-nowrap font-bold text-indigo-700" }, "→ ", b.to.map(toLabel).join(", "))), /* @__PURE__ */ React.createElement("div", { className: "mt-1 flex items-center gap-3" }, /* @__PURE__ */ React.createElement("span", { className: "dk-m shrink-0 font-bold text-slate-400" }, "결정·지원"), /* @__PURE__ */ React.createElement("div", { className: "min-w-0 flex-1" }, /* @__PURE__ */ React.createElement(DeckInput, { ro: boostRo(t), value: b.decision, label: "결정·지원", placeholder: "결정한 내용·지원 방법", onChange: (v) => patchB(set, b.uid, (y) => {
+        }) }), "data-boost-blocker": b.uid }, b.kr && /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement(DeckTag, { team: t, uid: b.kr })), /* @__PURE__ */ React.createElement("p", { className: cx("dk-b font-bold", done ? "text-slate-400 line-through" : "text-slate-900") }, React.createElement(DkText, { text: b.text })), (b.help || (b.to || []).length > 0) && /* @__PURE__ */ React.createElement("div", { className: "dk-s flex flex-wrap items-center gap-x-3 gap-y-1.5 text-slate-600" }, b.help && /* @__PURE__ */ React.createElement("span", null, b.help), (b.to || []).length > 0 && /* @__PURE__ */ React.createElement("span", { className: "whitespace-nowrap font-bold text-indigo-700" }, "→ ", b.to.map(toLabel).join(", "))), /* @__PURE__ */ React.createElement("div", { className: "mt-1 flex items-center gap-3" }, /* @__PURE__ */ React.createElement("span", { className: "dk-m shrink-0 font-bold text-slate-400" }, "결정·지원"), /* @__PURE__ */ React.createElement("div", { className: "min-w-0 flex-1" }, /* @__PURE__ */ React.createElement(DeckInput, { ro: boostRo(t), value: b.decision, label: "결정·지원", placeholder: "결정한 내용·지원 방법", onChange: (v) => patchB(set, b.uid, (y) => {
           y.decision = v;
         }) }))));
       })) : d.noBlocker ? /* @__PURE__ */ React.createElement(DeckEmpty, { text: "이번 달은 따로 필요한 도움이 없어요" }) : /* @__PURE__ */ React.createElement(DeckEmpty, { text: "적은 내용이 없어요" })
@@ -6411,7 +6488,7 @@ function DeckSlide({ s, ctx }) {
     const ty = s.st, per = SK_PER[ty] || 4;
     const all = L.show.filter((x) => x.type === ty);
     const xs = showChunks(ty, all)[s.page] || [];
-    const cols = ty === "number" || ty === "partner" ? xs.length > 4 ? "sk-g3" : xs.length > 1 ? "sk-g2" : "" : ty === "voice" && xs.length > 1 ? "sk-g2" : "";
+    const cols = ty === "number" || ty === "partner" ? xs.length > 4 ? "sk-g3" : xs.length > 1 ? "sk-g2" : "" : ty === "voice" && xs.length > 1 && xs.every((x) => String(x.text || "").length <= 40) ? "sk-g2" : "";
     return split({ title: React.createElement(SkTitle, { ty }), sub: ty === "link" ? "누르면 새 창에서 열려요" : null, children: React.createElement("div", { className: "sk-g " + cols, "data-deck-sk": ty }, xs.map((x) => React.createElement(SkItem, { key: x.uid, x, team: t, prevD: prev, kind: showKind(pf.kind) }))) });
   }
   if (s.kind === "photo") {
@@ -6448,7 +6525,7 @@ function DeckSlide({ s, ctx }) {
     return split({
       title: "다음 달 실행 계획",
       sub: "어디에 어떻게 집중하고 도전해 볼까요",
-      children: xs.length ? /* @__PURE__ */ React.createElement(DeckList, null, xs.map((x) => /* @__PURE__ */ React.createElement(DeckRow, { key: x.uid, bar: A, "data-plan-item": true }, x.kr ? /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement(DeckTag, { team: t, uid: x.kr })) : /* @__PURE__ */ React.createElement("span", { className: "dk-m font-semibold text-slate-400" }, "팀 전체"), /* @__PURE__ */ React.createElement("p", { className: "dk-b font-bold text-slate-900" }, x.how)))) : /* @__PURE__ */ React.createElement(DeckEmpty, { text: "아직 세운 계획이 없어요" })
+      children: xs.length ? /* @__PURE__ */ React.createElement(DeckList, null, xs.map((x) => /* @__PURE__ */ React.createElement(DeckRow, { key: x.uid, bar: A, "data-plan-item": true }, x.kr ? /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement(DeckTag, { team: t, uid: x.kr })) : /* @__PURE__ */ React.createElement("span", { className: "dk-m font-semibold text-slate-400" }, "팀 전체"), /* @__PURE__ */ React.createElement("p", { className: "dk-b font-bold text-slate-900" }, React.createElement(DkText, { text: x.how }))))) : /* @__PURE__ */ React.createElement(DeckEmpty, { text: "아직 세운 계획이 없어요" })
     });
   }
   return null;
@@ -6461,7 +6538,7 @@ function BoostDeck({ state, calc, teams, month, dataFor, setFor, moves, startTea
   const [fs, setFs] = useState(false);
   const vp = useViewport();
   let idx = slides.findIndex((x) => x.id === cur);
-  if (idx < 0) idx = 0;
+  if (idx < 0) idx = Math.max(0, slides.findIndex((x) => x.team && cur.startsWith(x.team.id + ":")));
   const s = slides[idx];
   const go = (n) => {
     const k = Math.max(0, Math.min(slides.length - 1, n));
@@ -6923,7 +7000,7 @@ const bmTeamKey = (t) => (BM_TEAMS.find(([k]) => okrTeamKey(t && t.name) === okr
 function BmKr({ team, uid, full }) {
   const f = uid && boostTargets(team).find((x) => x.uid === uid);
   if (!f) return null;
-  return React.createElement("span", { className: cx("bm-kr", full && "full"), title: f.name, "data-bm-kr": f.code }, React.createElement("span", { className: cx("c", f.level === "IN" && "in") }, f.code), React.createElement("span", { className: "n" }, f.name));
+  return React.createElement("span", { className: cx("bm-kr", full && "full"), title: f.name, "data-bm-kr": f.code }, React.createElement("span", { className: cx("c", f.level === "IN" && "in") }, f.code), React.createElement("span", { className: "n" }, full ? dkNb(f.name) : f.name));
 }
 function BmKrPick({ team, value, onChange, label }) {
   const ok = boostTargets(team).some((x) => x.uid === value);

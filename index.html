@@ -2027,7 +2027,7 @@ function linkValue(state, link) {
   const cl = state.checklists.find((c) => c.key === link.checklist);
   if (!cl) return null;
   const cats = new Set(link.cats);
-  const res = checklistCells(cl, (p) => p.okr !== false && !p.dropped, (c) => cats.has(c));
+  const res = checklistCells(cl, (p) => !p.dropped, (c) => cats.has(c));
   const fixed = isNum(link.denominator) && link.denominator > 0 ? link.denominator : null;
   const den = fixed != null ? fixed : res.total;
   const v = safeDiv(res.checked, den);
@@ -6365,7 +6365,7 @@ function DeckSlide({ s, ctx }) {
     return split({
       title: React.createElement(React.Fragment, null, React.createElement("span", { className: "bm-nw" }, "제품 파이프라인"), clName && React.createElement(React.Fragment, null, React.createElement("br"), React.createElement("span", { className: "bm-nw", style: { color: A } }, clName))),
       aside: React.createElement("div", { className: "bm-dk-nums" }, BM_B.map(([b, l, c]) => React.createElement("div", { key: b }, React.createElement("b", { style: { color: c } }, cnt(b)), React.createElement("span", null, l)))),
-      children: React.createElement("div", { className: "bm-dk-p3", "data-deck-half": "pipe", style: { gridTemplateColumns: BM_B.map(([b]) => cnt(b) > 7 ? "minmax(0,2fr)" : "minmax(0,1fr)").join(" ") } }, BM_B.map(([b, l, c]) => React.createElement("div", { key: b, className: cnt(b) > 7 ? "bm-dk-two" : "" }, React.createElement("h4", { style: { color: c } }, React.createElement("i", { style: { background: c } }), l, React.createElement("span", { className: "n" }, cnt(b))), React.createElement("div", { className: "bm-dk-pl" }, ps.filter((p) => p.b === b).map((p) => React.createElement("div", { key: p.key, className: "bm-dk-pc " + b }, React.createElement("b", null, p.name), React.createElement("small", null, p.type !== p.cl ? p.type + " · " : "", p.st)))))))
+      children: React.createElement("div", { className: "bm-dk-p3", "data-deck-half": "pipe", style: { gridTemplateColumns: BM_B.map(([b]) => cnt(b) > 7 ? "minmax(0,2fr)" : "minmax(0,1fr)").join(" ") } }, BM_B.map(([b, l, c]) => React.createElement("div", { key: b, className: cnt(b) > 7 ? "bm-dk-two" : "" }, React.createElement("h4", { style: { color: c } }, React.createElement("i", { style: { background: c } }), l, React.createElement("span", { className: "n" }, cnt(b))), React.createElement("div", { className: "bm-dk-pl" }, ps.filter((p) => p.b === b).map((p) => React.createElement("div", { key: p.key, className: "bm-dk-pc " + b }, React.createElement("b", null, p.name)))))))
     });
   }
   if (s.kind === "learn" || s.kind === "miss") {
@@ -7080,7 +7080,7 @@ function BmPipe({ team, state }) {
       const gs = BM_B.filter(([b]) => f === "all" || f === b).map(([b, bl, col]) => {
         const xs = ps.filter((p) => p.clKey === k && p.b === b);
         if (!xs.length) return null;
-        return React.createElement("div", { key: b, className: "bm-grp" }, React.createElement("h4", null, React.createElement("i", { style: { background: col } }), bl, " ", React.createElement("span", { className: "nx-mute" }, xs.length)), xs.map((p) => React.createElement("div", { key: p.key, className: "bm-pr " + b }, React.createElement("div", null, React.createElement("b", null, p.name), p.type !== p.cl && React.createElement("span", { className: "ty" }, p.type)), React.createElement("span", { className: "ck" }, p.ck), React.createElement("span", { className: "st" }, p.st))));
+        return React.createElement("div", { key: b, className: "bm-grp" }, React.createElement("h4", null, React.createElement("i", { style: { background: col } }), bl, " ", React.createElement("span", { className: "nx-mute" }, xs.length)), xs.map((p) => React.createElement("div", { key: p.key, className: "bm-pr " + b }, React.createElement("div", null, React.createElement("b", null, p.name), p.type !== p.cl && React.createElement("span", { className: "ty" }, p.type)), React.createElement("span", { className: "ck" }, p.ck))));
       }).filter(Boolean);
       return React.createElement("section", { key: k, className: "bm-clsec", "data-bm-clsec": k }, cls.length > 1 && React.createElement("h3", { className: "bm-clh" }, l, React.createElement("span", null, inC(k), "개")), gs.length ? gs : React.createElement("p", { className: "bm-clnone" }, "해당하는 제품이 없어요"));
     }),
@@ -8448,7 +8448,7 @@ function nxDueCmp(a, b) {
   return String(a.p.name).localeCompare(String(b.p.name), "ko");
 }
 function NxProdHead() {
-  return nxh("div", { className: "nx-phead" }, nxh("span", null), nxh("span", null, "구분"), nxh("span", null, "제품 · 지금 단계"), nxh("span", { className: "c-due" }, "마감"), nxh("span", null, "상태"), nxh("span", { className: "c-stp" }, "단계"), nxh("span", null, "진행률"), nxh("span", { className: "c-ck", style: { textAlign: "right" } }, "체크"));
+  return nxh("div", { className: "nx-phead" }, nxh("span", null), nxh("span", null, "구분"), nxh("span", null, "제품"), nxh("span", { className: "c-due" }, "마감"), nxh("span", null, "상태"), nxh("span", { className: "c-stp" }, "단계"), nxh("span", null, "진행률"), nxh("span", { className: "c-ck", style: { textAlign: "right" } }, "체크"));
 }
 function NxDropBox({ x, editing, set, lv }) {
   if (!nxIsDrop(x)) return null;
@@ -9166,8 +9166,8 @@ function LinkPanel({ state, cl, calc, editing, update }) {
     const lv = calc.linkCur[l.inUid];
     const ix = calc.index[l.inUid];
     if (!lv || !ix) return null;
-    const inc = cl.products.filter((p) => p.okr !== false && !p.dropped && !p.removed);
-    const exc = cl.products.filter((p) => !p.removed && (p.okr === false || p.dropped));
+    const inc = cl.products.filter((p) => !p.dropped && !p.removed);
+    const exc = cl.products.filter((p) => !p.removed && p.dropped);
     const rate = calc.rate[l.inUid];
     const toggleCat = (name) => update((s) => {
       const x = s.links.find((y) => y.uid === l.uid);
@@ -9187,7 +9187,7 @@ function LinkPanel({ state, cl, calc, editing, update }) {
         },
         c.name.replace(/\s*\n\s*/g, " ")
       );
-    })), /* @__PURE__ */ React.createElement("div", { className: "text-slate-600" }, /* @__PURE__ */ React.createElement("span", { className: "font-semibold" }, "반영 제품"), " ", inc.length, "/", liveProducts(cl).length, "개", exc.length ? ` · 제외: ${exc.map((p) => p.name).join(", ")}` : "", " ", /* @__PURE__ */ React.createElement("span", { className: "text-slate-500" }, "(제품 머리글의 ‘OKR 반영’으로 변경)")), /* @__PURE__ */ React.createElement("div", { className: "text-[16px] text-slate-500" }, "엑셀 원본 수식: ", /* @__PURE__ */ React.createElement("code", { className: "font-mono" }, "=", l.excelFormula), " — 분모는 사이드바 ‘OKR 편집’ › ", ix.team.name, "에서 바꿀 수 있습니다.")));
+    })), /* @__PURE__ */ React.createElement("div", { className: "text-slate-600" }, /* @__PURE__ */ React.createElement("span", { className: "font-semibold" }, "반영 제품"), " ", inc.length, "/", liveProducts(cl).length, "개", exc.length ? ` · 드랍: ${exc.map((p) => p.name).join(", ")}` : ""), /* @__PURE__ */ React.createElement("div", { className: "text-[16px] text-slate-500" }, "엑셀 원본 수식: ", /* @__PURE__ */ React.createElement("code", { className: "font-mono" }, "=", l.excelFormula), " — 분모는 사이드바 ‘OKR 편집’ › ", ix.team.name, "에서 바꿀 수 있습니다.")));
   });
 }
 function ChecklistMatrix({ state, cl, calc, update, say, canEdit }) {
@@ -9316,21 +9316,7 @@ function ChecklistMatrix({ state, cl, calc, update, say, canEdit }) {
         title: "제품 삭제 (드랍 탭으로 이동)"
       },
       /* @__PURE__ */ React.createElement(Icon, { name: "Trash2", size: 15 })
-    )), /* @__PURE__ */ React.createElement("div", { className: "mt-auto" }, /* @__PURE__ */ React.createElement("div", { className: "mb-0.5 flex justify-between text-[13.5px] font-semibold text-slate-500" }, /* @__PURE__ */ React.createElement("span", null, "전체 진행률"), /* @__PURE__ */ React.createElement("span", { className: "tabular-nums" }, t.checked, "/", t.total)), /* @__PURE__ */ React.createElement(ProgressBar, { rate: t.rate, status: t.rate >= 1 ? STATUS.good : null, fillClass: t.rate >= 1 ? "bg-emerald-600" : "bg-indigo-600", height: 22, fontSize: 14.5 }), hasLink && /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        disabled: !editing,
-        onClick: () => editCl((c) => {
-          const x = c.products.find((q) => q.uid === p.uid);
-          if (x) x.okr = x.okr === false;
-        }),
-        className: cx("mt-1 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[13.5px] font-bold ring-1 ring-inset", p.okr !== false ? "bg-indigo-50 text-indigo-700 ring-indigo-200" : "bg-slate-200 text-slate-500 ring-slate-300", editing ? "cursor-pointer" : "cursor-default"),
-        title: editing ? "클릭해서 OKR 반영 여부 전환" : "OKR 반영 여부 (편집 모드에서 변경)"
-      },
-      /* @__PURE__ */ React.createElement(Icon, { name: "Link2", size: 12 }),
-      p.okr !== false ? "OKR 반영" : "OKR 제외"
-    ))));
+    )), /* @__PURE__ */ React.createElement("div", { className: "mt-auto" }, /* @__PURE__ */ React.createElement("div", { className: "mb-0.5 flex justify-between text-[13.5px] font-semibold text-slate-500" }, /* @__PURE__ */ React.createElement("span", null, "전체 진행률"), /* @__PURE__ */ React.createElement("span", { className: "tabular-nums" }, t.checked, "/", t.total)), /* @__PURE__ */ React.createElement(ProgressBar, { rate: t.rate, status: t.rate >= 1 ? STATUS.good : null, fillClass: t.rate >= 1 ? "bg-emerald-600" : "bg-indigo-600", height: 22, fontSize: 14.5 }))));
   })), /* @__PURE__ */ React.createElement("tr", null, shown.filter((p) => !folded[p.uid]).map((p) => /* @__PURE__ */ React.createElement(Fragment, { key: p.uid }, /* @__PURE__ */ React.createElement("th", { style: { position: "sticky", top: H1, width: CHECK_W, height: H2 }, className: "z-20 whitespace-nowrap border-b border-slate-300 bg-slate-100 text-[16px] font-bold text-slate-700" }, "진행 여부"), /* @__PURE__ */ React.createElement("th", { style: { position: "sticky", top: H1, width: RATE_W, height: H2 }, className: "z-20 whitespace-nowrap border-b border-r border-slate-300 bg-slate-100 text-[16px] font-bold text-slate-700" }, "진행률"))))), /* @__PURE__ */ React.createElement("tbody", null, cl.rows.map((r, ri) => {
     const sp = spans[ri];
     const bg = bandBg(r.cat);
@@ -9450,7 +9436,7 @@ function ProductEditor({ open, spec, cl, hasLink, onClose, onSave }) {
     if (spec.mode === "edit") {
       const p = cl.products[spec.index];
       setName(p.name);
-      setOkr(p.okr !== false);
+      setOkr(true);
     } else {
       setName("");
       setOkr(true);
@@ -9490,7 +9476,6 @@ function ProductEditor({ open, spec, cl, hasLink, onClose, onSave }) {
     },
     /* @__PURE__ */ React.createElement("label", { htmlFor: "pe-name", className: "mb-1 block text-[17px] font-semibold text-slate-700" }, "제품명 (예: 신제품_제품명(~12/1))"),
     /* @__PURE__ */ React.createElement(TextInput, { id: "pe-name", value: name, onChange: setName }),
-    hasLink && /* @__PURE__ */ React.createElement("div", { className: "mt-4" }, /* @__PURE__ */ React.createElement(Toggle, { id: "pe-okr", checked: okr, onChange: setOkr, label: "전사 OKR 연동 계산에 반영" })),
     spec.mode === "add" && /* @__PURE__ */ React.createElement("p", { className: "mt-3 text-[16px] text-slate-500" }, "모든 행이 ‘체크 안 됨’으로 추가되고, 첫 제품에서 ‘–(해당 없음)’인 행은 똑같이 제외됩니다."),
     askDel && /* @__PURE__ */ React.createElement("p", { className: "mt-3 text-[17px] font-semibold text-amber-800" }, "이 제품이 드랍 탭으로 이동합니다. 체크 값은 남아 있고 드랍 탭에서 되돌릴 수 있습니다.")
   );
@@ -9504,7 +9489,7 @@ function ChecklistSummary({ state, calc, onOpen }) {
     return /* @__PURE__ */ React.createElement(Card, { key: l.uid, className: "p-5" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 text-[16px] font-bold text-indigo-700" }, /* @__PURE__ */ React.createElement(Icon, { name: "Link2", size: 16 }), lv.checklist.label, " 체크리스트 → ", ix.team.name), /* @__PURE__ */ React.createElement("div", { className: "mt-1.5 flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement(IdChip, { code: ix.i.code }), /* @__PURE__ */ React.createElement("span", { className: "text-[19px] font-bold leading-snug text-slate-900" }, ix.i.name)), /* @__PURE__ */ React.createElement("div", { className: "mt-3" }, /* @__PURE__ */ React.createElement(ProgressBar, { rate, status: statusOf(rate, calc.elapsed), height: 30.5, fontSize: 18, marker: calc.elapsed, markerLabel: `기간 경과율 ${pct(calc.elapsed)}` })), /* @__PURE__ */ React.createElement("div", { className: "mt-2 text-[17px] tabular-nums text-slate-600" }, "현재값 ", fmtNum(lv.value), " = 체크 ", lv.checked, " ÷ 분모 ", lv.den, lv.fixed ? "(고정)" : "", " × 100 · 목표 ", fmtNum(calc.effTarget[l.inUid]), " · 현재 체크박스 ", lv.total, "칸"));
   })), /* @__PURE__ */ React.createElement("div", { className: "grid gap-5 xl:grid-cols-2" }, state.checklists.filter((cl) => clShown(state, cl.key)).map((cl) => /* @__PURE__ */ React.createElement(Card, { key: cl.key, className: "p-5" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-between gap-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "text-[22px] font-bold text-slate-900" }, cl.label), /* @__PURE__ */ React.createElement("div", { className: "text-[16px] text-slate-500" }, cl.sheet, " · 제품 ", liveProducts(cl).length, "개 · ", cl.rows.length, "행")), /* @__PURE__ */ React.createElement(Btn, { size: "sm", kind: "soft", icon: "ArrowRight", onClick: () => onOpen(cl.key) }, "열기")), /* @__PURE__ */ React.createElement("ul", { className: "mt-4 flex flex-col gap-2.5" }, liveProducts(cl).map((p) => {
     const t = productTotal(cl, p);
-    return /* @__PURE__ */ React.createElement("li", { key: p.uid, className: "grid grid-cols-1 items-center gap-1 sm:grid-cols-[minmax(0,1fr)_218px] sm:gap-3" }, /* @__PURE__ */ React.createElement("span", { className: "text-[17.5px] font-semibold leading-snug text-slate-800" }, p.name, p.okr === false && (state.links || []).some((l) => l.checklist === cl.key) && /* @__PURE__ */ React.createElement("span", { className: "ml-1.5 rounded bg-slate-100 px-1 text-[13.5px] font-bold text-slate-500 ring-1 ring-inset ring-slate-200" }, "OKR 제외")), /* @__PURE__ */ React.createElement(ProgressBar, { rate: t.rate, fillClass: t.rate >= 1 ? "bg-emerald-600" : "bg-indigo-600", height: 24, fontSize: 15.5 }));
+    return /* @__PURE__ */ React.createElement("li", { key: p.uid, className: "grid grid-cols-1 items-center gap-1 sm:grid-cols-[minmax(0,1fr)_218px] sm:gap-3" }, /* @__PURE__ */ React.createElement("span", { className: "text-[17.5px] font-semibold leading-snug text-slate-800" }, p.name), /* @__PURE__ */ React.createElement(ProgressBar, { rate: t.rate, fillClass: t.rate >= 1 ? "bg-emerald-600" : "bg-indigo-600", height: 24, fontSize: 15.5 }));
   }))))));
 }
 function ScheduleView({ state, update, canEdit }) {
@@ -9633,7 +9618,7 @@ function removeProductByUid(c, uid) {
   if (i >= 0) c.products.splice(i, 1);
 }
 function productDeleteBody(p, t, hasLink) {
-  return /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-2" }, /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("b", null, "“", p.name, "”"), " 제품이 ", /* @__PURE__ */ React.createElement("b", null, "드랍 탭"), "으로 이동합니다. 체크 값", t ? ` (${t.checked}/${t.total} 체크)` : "", "은 그대로 보관되고, 드랍 탭에서 언제든 되돌릴 수 있습니다."), hasLink && p.okr !== false && /* @__PURE__ */ React.createElement("p", { className: "text-[16.5px] text-slate-600" }, "OKR 연동 대상 제품이라 제품개발팀 IN 현재값이 다시 계산됩니다."), /* @__PURE__ */ React.createElement("p", { className: "text-[16.5px] text-slate-500" }, "완전히 지우려면 드랍 탭에서 ‘완전 삭제’를 누르세요."));
+  return /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-2" }, /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("b", null, "“", p.name, "”"), " 제품이 ", /* @__PURE__ */ React.createElement("b", null, "드랍 탭"), "으로 이동합니다. 체크 값", t ? ` (${t.checked}/${t.total} 체크)` : "", "은 그대로 보관되고, 드랍 탭에서 언제든 되돌릴 수 있습니다."), hasLink && /* @__PURE__ */ React.createElement("p", { className: "text-[16.5px] text-slate-600" }, "OKR 연동 대상 제품이라 제품개발팀 IN 현재값이 다시 계산됩니다."), /* @__PURE__ */ React.createElement("p", { className: "text-[16.5px] text-slate-500" }, "완전히 지우려면 드랍 탭에서 ‘완전 삭제’를 누르세요."));
 }
 function ChecklistBoard({ state, cl, calc, update, say, canEdit }) {
   const [editRows, setEditRows] = useState(false);
@@ -9721,10 +9706,6 @@ function ChecklistBoard({ state, cl, calc, update, say, canEdit }) {
         editCl((c) => removeProductByUid(c, p.uid));
         say("제품을 완전히 삭제했습니다.");
       } }) : null,
-      onToggleOkr: () => editCl((c) => {
-        const x = c.products.find((q) => q.uid === p.uid);
-        if (x) x.okr = x.okr === false;
-      }),
       onEditRow: (ri) => setRowModal({ mode: "edit", index: ri }),
       onAddRow: (ri) => setRowModal({ mode: "add", after: ri }),
       onDeleteRow: (ri) => {
@@ -9746,7 +9727,7 @@ function StageBar({ stats }) {
   const segs = stats.filter((x) => x.total > 0);
   return /* @__PURE__ */ React.createElement("div", { className: "flex w-full flex-col gap-1" }, /* @__PURE__ */ React.createElement("div", { className: "flex h-3.5 w-full gap-[3px]" }, segs.map((x) => /* @__PURE__ */ React.createElement("div", { key: x.name, className: "relative h-full overflow-hidden rounded-sm bg-slate-200", style: { flexGrow: x.total, flexBasis: 0 }, title: `${catLabel(x.name)} ${x.checked}/${x.total}` }, /* @__PURE__ */ React.createElement("div", { className: cx("h-full", x.rate >= 1 ? "bg-emerald-500" : "bg-indigo-500"), style: { width: `${clamp01(x.rate) * 100}%` } })))), /* @__PURE__ */ React.createElement("div", { className: "flex w-full gap-[3px] text-[13.5px] font-semibold tabular-nums text-slate-500" }, segs.map((x) => /* @__PURE__ */ React.createElement("span", { key: x.name, className: "overflow-hidden text-center", style: { flexGrow: x.total, flexBasis: 0 } }, (catLabel(x.name).match(/^(\d+)/) || [])[1] || ""))));
 }
-function ProductCard({ cl, p, pi, t, nxD, open, hasLink, editing, showMeta, canEdit, onToggle, onCheck, onEditProduct, onDeleteProduct, onToggleDrop, onRestore, onPurge, onToggleOkr, onEditRow, onAddRow, onDeleteRow }) {
+function ProductCard({ cl, p, pi, t, nxD, open, hasLink, editing, showMeta, canEdit, onToggle, onCheck, onEditProduct, onDeleteProduct, onToggleDrop, onRestore, onPurge, onEditRow, onAddRow, onDeleteRow }) {
   const info = parseProductName(p.name);
   const stats = cl.categories.map((c) => ({ ...c, ...productCatRate(cl, p, c.name) }));
   const kind = progressKind(t);
@@ -9762,7 +9743,7 @@ function ProductCard({ cl, p, pi, t, nxD, open, hasLink, editing, showMeta, canE
     },
     nxh("span", { className: "nx-chev" + (open ? " on" : "") }, nxh(Icon, { name: "ChevronRight", size: 18 })),
     nxh("span", { className: "nx-ty" }, info.type && nxh("span", { className: cx("rounded-md px-2 py-0.5 text-[14.5px] font-bold ring-1 ring-inset", TYPE_CHIP[info.type]) }, info.type)),
-    nxh("span", { className: "nx-nm" }, nxh("b", { className: p.dropped ? "x" : "" }, info.title), p.dropped && nxh("em", { className: "dr" }, p.removed ? "삭제됨 · 드랍 탭" : "드랍 · 체크 잠김"), hasLink && p.okr === false && nxh("em", null, "OKR 제외"), nxh("small", null, kind === "done" ? "모든 단계 완료" : stage ? `${catLabel(stage.name).replace(/^\d+\.\s*/, "")} ${stage.checked}/${stage.total}` : "체크 항목 없음")),
+    nxh("span", { className: "nx-nm" }, nxh("b", { className: p.dropped ? "x" : "" }, info.title), p.dropped && nxh("em", { className: "dr" }, p.removed ? "삭제됨 · 드랍 탭" : "드랍 · 체크 잠김")),
     nxh("span", { className: "nx-due" }, info.due ? "~" + info.due : "-"),
     nxh("span", { className: "nx-dd nx-dd-" + (nxD ? nxD.k : "none") }, nxD ? nxD.label : "-"),
     nxh("span", { className: "nx-stp" }, stats.filter((x) => x.inTotal && x.total > 0).map((x) => nxh("i", { key: x.name, className: x.checked >= x.total ? "d" : stage && x.name === stage.name ? "c" : "", title: `${catLabel(x.name)} ${x.checked}/${x.total}` }))),
@@ -9813,7 +9794,7 @@ function ProductCard({ cl, p, pi, t, nxD, open, hasLink, editing, showMeta, canE
       title: "제품 삭제 (드랍 탭으로 이동)"
     },
     /* @__PURE__ */ React.createElement(Icon, { name: "Trash2", size: 20 })
-  ))), open && /* @__PURE__ */ React.createElement("div", { className: "border-t border-slate-200 bg-slate-50/60 px-3 py-3 sm:px-5 sm:py-4" }, editing && /* @__PURE__ */ React.createElement("div", { className: "mb-3 flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement(Btn, { size: "sm", icon: "Pencil", onClick: onEditProduct }, "제품명 수정"), /* @__PURE__ */ React.createElement(Btn, { size: "sm", kind: "dangerGhost", icon: "Trash2", onClick: onDeleteProduct }, "제품 삭제"), hasLink && /* @__PURE__ */ React.createElement(Btn, { size: "sm", icon: "Link2", onClick: onToggleOkr }, p.okr !== false ? "OKR 계산에서 제외" : "OKR 계산에 반영")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-3" }, stats.map((st) => /* @__PURE__ */ React.createElement(CategorySection, { key: st.name, cl, p, st, editing, showMeta, canEdit, onCheck, onEditRow, onAddRow, onDeleteRow })))));
+  ))), open && /* @__PURE__ */ React.createElement("div", { className: "border-t border-slate-200 bg-slate-50/60 px-3 py-3 sm:px-5 sm:py-4" }, editing && /* @__PURE__ */ React.createElement("div", { className: "mb-3 flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement(Btn, { size: "sm", icon: "Pencil", onClick: onEditProduct }, "제품명 수정"), /* @__PURE__ */ React.createElement(Btn, { size: "sm", kind: "dangerGhost", icon: "Trash2", onClick: onDeleteProduct }, "제품 삭제")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-3" }, stats.map((st) => /* @__PURE__ */ React.createElement(CategorySection, { key: st.name, cl, p, st, editing, showMeta, canEdit, onCheck, onEditRow, onAddRow, onDeleteRow })))));
 }
 function CategorySection({ cl, p, st, editing, showMeta, canEdit, onCheck, onEditRow, onAddRow, onDeleteRow }) {
   const rows = cl.rows.map((r, ri) => ({ r, ri })).filter((x) => x.r.cat === st.name);
